@@ -1,24 +1,24 @@
 ---
-title: 后训练数据合成
+title: MiniMax M4 技术报告阅读：后训练数据合成
 date: 2026-12-04 18:23:05
 categories: reading
 tags: [读书笔记, 强化学习]
 description: MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证流程与任务难度控制。
 ---
 
-**Scaling RL 扩展**到后期本质上来源于持续不断、可验证、且防作弊（Hack-resistant）的任务供给。Minimax M4 把编程、办公协作、电脑操作 CUA、网络安全这些 domain 的task 全部抽象成**Harbor 格式三元组：`(Query, World, Verifier)`**——解法无关的自然语言需求、隔离可复现的容器/虚拟机环境、以及对模型严格隐藏的可执行验证器。
+**Scaling RL 扩展**到后期本质上来源于持续不断、可验证、且防作弊（Hack-resistant）的任务供给。MiniMax M4 把编程、办公协作、电脑操作 CUA、网络安全这些 domain 的task 全部抽象成**Harbor 格式三元组：`(Query, World, Verifier)`**——解法无关的自然语言需求、隔离可复现的容器/虚拟机环境、以及对模型严格隐藏的可执行验证器。
 
-## MSynth：可扩展、标准化和全面的强化学习任务合成
+## MSynth：强化学习任务合成
 
 ![MSynth 任务合成流程](/img/post-training-data-synthesis/msynth.png)
 
-### Standard Pipeline：（通用能力基石）
+### 通用任务合成（Standard Pipeline）
 
 目的：持续挖掘多样化的现实世界场景，并提供可执行沙箱以生成大规模、标准化的Harbor格式候选任务。（也就是说在这条管线是用来进行大而广的分布去进行能力底座的task 合成）
 
 这一部分也可以理解为模型能力的基石， 但是有一些高难度的长尾分布的场景在这样的通用管线是很稀疏的，为了解决这种长尾场景的问题后续又进行了三种针对弱点的定向的任务合成。
 
-### Three Targeted Pipelines：
+### 三条定向合成管线（Targeted Pipelines）
 
 **弱项定向合成（Weak-Category Synthesis）**：
 
@@ -34,7 +34,7 @@ description: MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证�
 
 **工作区快照重放（Workspace Snapshot Replay）**：针对授权的内部反馈，直接恢复初始工作区容器快照并脱敏，完整保留日志里根本还原不出来的复杂依赖树和构建配置。
 
-### Mill：统一的自动化验证与提炼。
+## Mill：自动化验证与提炼
 
 ![Mill 任务验证与提炼流程](/img/post-training-data-synthesis/mill.png)
 
@@ -50,13 +50,9 @@ description: MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证�
 
 **盲测审计（Solver × N + Reviewer）**：让看不到 Verifier 的 Solver 跑多轮真实 Rollout；再由一个**同样被隔离的 Reviewer**（看不到 Trap、Alternative 和 Author 报告，只看实际执行的现场）去重放并按**漏洞清单审计（检查是否存在未来 Git 历史泄露、构建残留、篡改测试文件、需求不可解等问题）**，给每次尝试打上 Correct / FN / FP 标签，最后由规则控制器决定交付（Clean）、留作兜底（Usable）、重置沙箱重试（Disputed）或直接枪毙（Unsolvable）。
 
-
-
 文中给的Case 全都是关于github pr 清洗相关。
 
-
-
-**思考：**
+## 阅读思考
 
 所以对于一款模型要具备丰富的Agent 能力如果是从头去做它一定是首先去根据领域去大规模去合成Task保证这样一个能力的底座，然后去针对这些弱点去定向的合成task 换个角度也就是我们student model 的learning signal。
 
@@ -69,7 +65,7 @@ description: MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证�
 - **强绑定“外部真实熵源”**：造题起点绝不能是“请生成一个困难的 Linux 任务”，而必须是现实世界已经发生过摩擦的客观记录——例如开源基建仓库里评论极长/经历多次回滚的 Issue、系统工具大版本 Breaking Change 迁移记录、冷门运维邮件列表里的排障长贴，或脱敏的生产失败日志与快照。
 - **盲区探测**：Rollout跑真实的轨迹是否符合题目需求是否饱和。
 
-任务的难度该如何控制？
+### 如何控制任务难度？
 
 任务难度由模型Rollout 是否解决决定，如何去控制难度？
 

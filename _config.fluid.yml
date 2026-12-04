@@ -8,15 +8,14 @@ navbar:
     enable: true
   menu:
     - { key: 'home', link: '/', icon: 'iconfont icon-home-fill', name: '首页' }
-    - { key: 'tech', link: '/categories/tech/', icon: 'iconfont icon-code', name: '技术分享' }
-    - { key: 'life', link: '/categories/life/', icon: 'iconfont icon-lifestyle', name: '生活日常' }
+    - { key: 'blog', link: '/blog/', icon: 'iconfont icon-code', name: '博客' }
     - { key: 'reading', link: '/categories/reading/', icon: 'iconfont icon-books', name: '读书笔记' }
     - { key: 'about', link: '/about/', icon: 'iconfont icon-user-fill', name: '关于' }
 
 # 首页 Banner
 index:
   banner_img: /img/default.png
-  banner_img_height: 100
+  banner_img_height: 42
   slogan:
     enable: true
     text: "技术分享 | 生活日常 | 读书笔记"
@@ -24,7 +23,7 @@ index:
 # 文章页配置
 post:
   banner_img: /img/default.png
-  banner_img_height: 70
+  banner_img_height: 42
   default_index_img: /img/default.png
 
 # 分类页
@@ -76,6 +75,12 @@ dark_mode:
 #     admin: ['']
 
 # 搜索功能
+custom_css: /css/reading.css
+
+fun_features:
+  typing:
+    enable: false
+
 search:
   enable: true
   type: local
