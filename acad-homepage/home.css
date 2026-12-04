@@ -1,0 +1,75 @@
+.boyu-home {
+  color: #263238;
+  background: #fcfcfb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.boyu-home .masthead,
+.boyu-home .greedy-nav,
+.boyu-home .greedy-nav .visible-links {
+  background: #fcfcfb;
+}
+
+.boyu-home .greedy-nav .visible-links {
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+}
+
+.boyu-home .greedy-nav .visible-links li {
+  display: block;
+}
+
+.boyu-home .greedy-nav .visible-links a {
+  margin: 0 1.25rem 0 0;
+}
+
+.boyu-home #main {
+  margin-top: 2.5rem;
+}
+
+.boyu-home .author__avatar img {
+  object-fit: cover;
+}
+
+.boyu-home .profile-link,
+.boyu-home .page__content a {
+  color: #146a62;
+}
+
+.boyu-home .page__content p {
+  line-height: 1.75;
+}
+
+.boyu-home .writing {
+  margin-top: 2.75rem;
+}
+
+.boyu-home .writing-entry {
+  margin: 1rem 0 1.4rem;
+}
+
+.boyu-home .writing-entry time {
+  font-size: 0.82em;
+  color: #56666b;
+}
+
+.boyu-home .writing-entry h3 {
+  margin: 0.3rem 0 0.65rem;
+}
+
+@media (max-width: 63.99em) {
+  .boyu-home .sidebar {
+    margin-bottom: 1.75rem;
+  }
+}
+
+@media (max-width: 34em) {
+  .boyu-home .greedy-nav .visible-links a {
+    margin-right: 0.8rem;
+  }
+
+  .boyu-home #main {
+    margin-top: 1.5rem;
+  }
+}

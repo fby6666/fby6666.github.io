@@ -21,7 +21,7 @@
   
     <meta name="description" content="MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证流程与任务难度控制。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="后训练数据合成">
+<meta property="og:title" content="MiniMax M4 技术报告阅读：后训练数据合成">
 <meta property="og:url" content="https://fby6666.github.io/2026/12/04/reading/post-training-data-synthesis/index.html">
 <meta property="og:site_name" content="Boyu&#39;s Blog">
 <meta property="og:description" content="MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证流程与任务难度控制。">
@@ -30,7 +30,7 @@
 <meta property="og:image" content="https://fby6666.github.io/img/post-training-data-synthesis/mill.png">
 <meta property="og:image" content="https://fby6666.github.io/img/post-training-data-synthesis/task-difficulty.png">
 <meta property="article:published_time" content="2026-12-04T10:23:05.000Z">
-<meta property="article:modified_time" content="2026-12-04T10:23:05.787Z">
+<meta property="article:modified_time" content="2026-12-04T10:41:51.440Z">
 <meta property="article:author" content="Boyu">
 <meta property="article:tag" content="强化学习">
 <meta property="article:tag" content="读书笔记">
@@ -39,7 +39,7 @@
   
   
   
-  <title>后训练数据合成 - Boyu&#39;s Blog</title>
+  <title>MiniMax M4 技术报告阅读：后训练数据合成 - Boyu&#39;s Blog</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -73,11 +73,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/reading.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fby6666.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"fby6666.github.io","root":"/","version":"1.9.8","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -99,7 +103,7 @@
   <header>
     
 
-<div class="header-inner" style="height: 70vh;">
+<div class="header-inner" style="height: 42vh;">
   <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
   <div class="container">
     <a class="navbar-brand" href="/">
@@ -133,21 +137,9 @@
           
           
             <li class="nav-item">
-              <a class="nav-link" href="/categories/tech/" target="_self">
+              <a class="nav-link" href="/blog/" target="_self">
                 <i class="iconfont icon-code"></i>
-                <span>技术分享</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/categories/life/" target="_self">
-                <i class="iconfont icon-lifestyle"></i>
-                <span>生活日常</span>
+                <span>博客</span>
               </a>
             </li>
           
@@ -205,7 +197,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle" data-typed-text="后训练数据合成"></span>
+            <span id="subtitle">MiniMax M4 技术报告阅读：后训练数据合成</span>
           
         </div>
 
@@ -276,23 +268,23 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">后训练数据合成</h1>
+            <h1 id="seo-header">MiniMax M4 技术报告阅读：后训练数据合成</h1>
             
             
               <div class="markdown-body">
                 
-                <p><strong>Scaling RL 扩展</strong>到后期本质上来源于持续不断、可验证、且防作弊（Hack-resistant）的任务供给。Minimax M4 把编程、办公协作、电脑操作 CUA、网络安全这些 domain 的task 全部抽象成<strong>Harbor 格式三元组：<code>(Query, World, Verifier)</code></strong>——解法无关的自然语言需求、隔离可复现的容器&#x2F;虚拟机环境、以及对模型严格隐藏的可执行验证器。</p>
-<h2 id="MSynth：可扩展、标准化和全面的强化学习任务合成"><a href="#MSynth：可扩展、标准化和全面的强化学习任务合成" class="headerlink" title="MSynth：可扩展、标准化和全面的强化学习任务合成"></a>MSynth：可扩展、标准化和全面的强化学习任务合成</h2><p><img src="/img/post-training-data-synthesis/msynth.png" srcset="/img/loading.gif" lazyload alt="MSynth 任务合成流程"></p>
-<h3 id="Standard-Pipeline：（通用能力基石）"><a href="#Standard-Pipeline：（通用能力基石）" class="headerlink" title="Standard Pipeline：（通用能力基石）"></a>Standard Pipeline：（通用能力基石）</h3><p>目的：持续挖掘多样化的现实世界场景，并提供可执行沙箱以生成大规模、标准化的Harbor格式候选任务。（也就是说在这条管线是用来进行大而广的分布去进行能力底座的task 合成）</p>
+                <p><strong>Scaling RL 扩展</strong>到后期本质上来源于持续不断、可验证、且防作弊（Hack-resistant）的任务供给。MiniMax M4 把编程、办公协作、电脑操作 CUA、网络安全这些 domain 的task 全部抽象成<strong>Harbor 格式三元组：<code>(Query, World, Verifier)</code></strong>——解法无关的自然语言需求、隔离可复现的容器&#x2F;虚拟机环境、以及对模型严格隐藏的可执行验证器。</p>
+<h2 id="MSynth：强化学习任务合成"><a href="#MSynth：强化学习任务合成" class="headerlink" title="MSynth：强化学习任务合成"></a>MSynth：强化学习任务合成</h2><p><img src="/img/post-training-data-synthesis/msynth.png" srcset="/img/loading.gif" lazyload alt="MSynth 任务合成流程"></p>
+<h3 id="通用任务合成（Standard-Pipeline）"><a href="#通用任务合成（Standard-Pipeline）" class="headerlink" title="通用任务合成（Standard Pipeline）"></a>通用任务合成（Standard Pipeline）</h3><p>目的：持续挖掘多样化的现实世界场景，并提供可执行沙箱以生成大规模、标准化的Harbor格式候选任务。（也就是说在这条管线是用来进行大而广的分布去进行能力底座的task 合成）</p>
 <p>这一部分也可以理解为模型能力的基石， 但是有一些高难度的长尾分布的场景在这样的通用管线是很稀疏的，为了解决这种长尾场景的问题后续又进行了三种针对弱点的定向的任务合成。</p>
-<h3 id="Three-Targeted-Pipelines："><a href="#Three-Targeted-Pipelines：" class="headerlink" title="Three Targeted Pipelines："></a>Three Targeted Pipelines：</h3><p><strong>弱项定向合成（Weak-Category Synthesis）</strong>：</p>
+<h3 id="三条定向合成管线（Targeted-Pipelines）"><a href="#三条定向合成管线（Targeted-Pipelines）" class="headerlink" title="三条定向合成管线（Targeted Pipelines）"></a>三条定向合成管线（Targeted Pipelines）</h3><p><strong>弱项定向合成（Weak-Category Synthesis）</strong>：</p>
 <p>按任务分类和语言生态画像找出模型短板（如多文件重构、性能优化），定向回原始 PR 数据湖捞题。</p>
 <p><strong>线上失败模式挖掘（Online Failure-Pattern Mining）</strong>：</p>
 <p>外部脱敏日志没有容器快照，因此把高频失败抽象成**“文本模式种子”**（将重复的故障抽象为文本模式种子，总结触发上下文和预期行为），去公开仓库湖里找能触发该模式的仓库重构任务。</p>
 <p>合成完任务后先让当前策略跑几遍，如果模型根本复现不出那个错误，<strong>直接丢弃该任务</strong>（稳定重现那个真实错误）。</p>
 <p>其实在terminal universe中提到了就是根据轨迹其实也有部分可以去进行这个最小的基础环境的合成，这里可能希望环境更加真实。</p>
 <p><strong>工作区快照重放（Workspace Snapshot Replay）</strong>：针对授权的内部反馈，直接恢复初始工作区容器快照并脱敏，完整保留日志里根本还原不出来的复杂依赖树和构建配置。</p>
-<h3 id="Mill：统一的自动化验证与提炼。"><a href="#Mill：统一的自动化验证与提炼。" class="headerlink" title="Mill：统一的自动化验证与提炼。"></a>Mill：统一的自动化验证与提炼。</h3><p><img src="/img/post-training-data-synthesis/mill.png" srcset="/img/loading.gif" lazyload alt="Mill 任务验证与提炼流程"></p>
+<h2 id="Mill：自动化验证与提炼"><a href="#Mill：自动化验证与提炼" class="headerlink" title="Mill：自动化验证与提炼"></a>Mill：自动化验证与提炼</h2><p><img src="/img/post-training-data-synthesis/mill.png" srcset="/img/loading.gif" lazyload alt="Mill 任务验证与提炼流程"></p>
 <p>一个Task 是否是一个合格的Task需要有一套严格记得校验流程，使用judge 通常是带着答案去看题目，模型很容易有一些幻觉或者认知偏差。</p>
 <p>其实这里大部分也就是和TB的Harbor的合格task流程很接近只是更加丰富。</p>
 <p><strong>盲写替代解法（Author 阶段 A）</strong>：固定需求和基础镜像不动。Author Agent 严禁看原参考补丁和原测试，只看需求文档自己拆解显性&#x2F;隐性需求，写一份独立的替代解法（Alternative）。</p>
@@ -300,8 +292,7 @@
 <p><strong>无 Agent 机械门禁（Mechanical Gate）</strong>：纯规则硬校验四件事：oracle连续跑两次全过（防 flaky）、什么都不做（No-op）必挂、<strong>所有 Trap 必须挂掉（把 FP &#x2F; 弱测试压下去）</strong>、<strong>所有 Alternative 必须通过（把 FN &#x2F; 过拟合测试压下去）</strong>。任何一项不符立刻打回 Author 重修。</p>
 <p><strong>盲测审计（Solver × N + Reviewer）</strong>：让看不到 Verifier 的 Solver 跑多轮真实 Rollout；再由一个<strong>同样被隔离的 Reviewer</strong>（看不到 Trap、Alternative 和 Author 报告，只看实际执行的现场）去重放并按<strong>漏洞清单审计（检查是否存在未来 Git 历史泄露、构建残留、篡改测试文件、需求不可解等问题）</strong>，给每次尝试打上 Correct &#x2F; FN &#x2F; FP 标签，最后由规则控制器决定交付（Clean）、留作兜底（Usable）、重置沙箱重试（Disputed）或直接枪毙（Unsolvable）。</p>
 <p>文中给的Case 全都是关于github pr 清洗相关。</p>
-<p><strong>思考：</strong></p>
-<p>所以对于一款模型要具备丰富的Agent 能力如果是从头去做它一定是首先去根据领域去大规模去合成Task保证这样一个能力的底座，然后去针对这些弱点去定向的合成task 换个角度也就是我们student model 的learning signal。</p>
+<h2 id="阅读思考"><a href="#阅读思考" class="headerlink" title="阅读思考"></a>阅读思考</h2><p>所以对于一款模型要具备丰富的Agent 能力如果是从头去做它一定是首先去根据领域去大规模去合成Task保证这样一个能力的底座，然后去针对这些弱点去定向的合成task 换个角度也就是我们student model 的learning signal。</p>
 <p><em>延伸笔记：Step5</em></p>
 <p>用 Code Agent 自动造题时，它会天然偏向自己熟悉、能做对的领域，导致稀疏长尾场景永远造不出来。</p>
 <p>我们需要剥夺 Agent 的“出题想象权”，只保留它的“工程封装权”</p>
@@ -309,8 +300,7 @@
 <li><strong>强绑定“外部真实熵源”</strong>：造题起点绝不能是“请生成一个困难的 Linux 任务”，而必须是现实世界已经发生过摩擦的客观记录——例如开源基建仓库里评论极长&#x2F;经历多次回滚的 Issue、系统工具大版本 Breaking Change 迁移记录、冷门运维邮件列表里的排障长贴，或脱敏的生产失败日志与快照。</li>
 <li><strong>盲区探测</strong>：Rollout跑真实的轨迹是否符合题目需求是否饱和。</li>
 </ul>
-<p>任务的难度该如何控制？</p>
-<p>任务难度由模型Rollout 是否解决决定，如何去控制难度？</p>
+<h3 id="如何控制任务难度？"><a href="#如何控制任务难度？" class="headerlink" title="如何控制任务难度？"></a>如何控制任务难度？</h3><p>任务难度由模型Rollout 是否解决决定，如何去控制难度？</p>
 <p>除了下面四个轴以外模型还具备一定的元能力，但是这个元能力的pattern可以通过调控这四个轴</p>
 <ul>
 <li><strong>分布陌生度</strong>（主流语言&#x2F;常规库 → 冷门工具链&#x2F;私有协议&#x2F;跨版本依赖）</li>
@@ -370,7 +360,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>后训练数据合成</div>
+      <div>MiniMax M4 技术报告阅读：后训练数据合成</div>
       <div>https://fby6666.github.io/2026/12/04/reading/post-training-data-synthesis/</div>
     </div>
     <div class="license-meta">
@@ -418,12 +408,6 @@
                   </article>
                   <article class="post-next col-6">
                     
-                    
-                      <a href="/2026/03/01/hello-world/" title="Hello World">
-                        <span class="hidden-mobile">Hello World</span>
-                        <span class="visible-mobile">下一篇</span>
-                        <i class="iconfont icon-arrowright"></i>
-                      </a>
                     
                   </article>
                 </div>
@@ -551,21 +535,6 @@
 <script  src="/js/events.js" ></script>
 <script  src="/js/plugins.js" ></script>
 
-
-  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
-  <script>
-    (function (window, document) {
-      var typing = Fluid.plugins.typing;
-      var subtitle = document.getElementById('subtitle');
-      if (!subtitle || !typing) {
-        return;
-      }
-      var text = subtitle.getAttribute('data-typed-text');
-      
-        typing(text);
-      
-    })(window, document);
-  </script>
 
 
 
