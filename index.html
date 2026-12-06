@@ -20,11 +20,11 @@
           <ul class="visible-links">
             
               <li class="masthead__menu-item masthead__menu-home-item">
-                <a href="/">首页</a>
+                <a href="/" aria-current="page">首页</a>
               </li>
             
               <li class="masthead__menu-item">
-                <a href="/cv/">CV</a>
+                <a href="#cv">CV</a>
               </li>
             
               <li class="masthead__menu-item">
@@ -61,10 +61,29 @@
       <div class="page__inner-wrap">
         <section class="page__content" aria-labelledby="about-me">
   <h1 id="about-me">关于我</h1>
-  <p>你好，我是 Boyu。我关注大模型算法，也喜欢编程、阅读和探索好用的工具。</p>
-<p>这个网站记录技术学习中的问题、论文与技术报告阅读笔记，以及动手验证后的思考。</p>
+  <p>你好，我是冯博宇（Boyu）。我关注大语言模型后训练，尤其是如何为 Terminal Agent 构建可执行的训练任务，并用真实终端环境验证模型能力。</p>
 
-  <a href="/cv/">查看 CV →</a>
+  <div id="cv">
+    <h2 id="教育背景"><a href="#教育背景" class="headerlink" title="教育背景"></a>教育背景</h2><ul>
+<li><strong>北京理工大学 · 信电学院</strong> — 硕士研究生，2025.09–2028.06（预计）</li>
+<li><strong>武汉理工大学 · 电子信息工程</strong> — 本科，2021.09–2025.06</li>
+</ul>
+<h2 id="研究经历"><a href="#研究经历" class="headerlink" title="研究经历"></a>研究经历</h2><h3 id="京东探索研究院"><a href="#京东探索研究院" class="headerlink" title="京东探索研究院"></a>京东探索研究院</h3><p><strong>研究实习生 · Agent 后训练与数据合成</strong>，2026.01 至今</p>
+<ul>
+<li>搭建 Terminal Agent 的监督微调和评测流程，在真实终端环境中运行多轮命令行工具交互、采集执行轨迹，并用 Terminal-Bench 评估模型。</li>
+<li>构建终端任务合成流程，通过任务演化扩展场景与能力覆盖。结合环境反馈和模型评审筛选教师轨迹，用于监督微调。</li>
+<li>研究如何根据教师和学生模型在每一轮的表现，筛选对学生模型更有学习价值的监督信号。</li>
+</ul>
+<h2 id="论文"><a href="#论文" class="headerlink" title="论文"></a>论文</h2><h3 id="MM-IssueLoc-A-Controlled-Benchmark-for-Evaluating-Visual-Evidence-in-Multimodal-Repository-Level-Issue-Localization"><a href="#MM-IssueLoc-A-Controlled-Benchmark-for-Evaluating-Visual-Evidence-in-Multimodal-Repository-Level-Issue-Localization" class="headerlink" title="MM-IssueLoc: A Controlled Benchmark for Evaluating Visual Evidence in Multimodal Repository-Level Issue Localization"></a><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2607.15205">MM-IssueLoc: A Controlled Benchmark for Evaluating Visual Evidence in Multimodal Repository-Level Issue Localization</a></h3><p><strong>NeurIPS 2026</strong></p>
+<p>参与构建多模态代码仓库级 Issue 定位基准，评估视觉证据对文件级与函数级定位的影响，并研究多模态 Issue-to-Code 检索。</p>
+<h2 id="研究兴趣"><a href="#研究兴趣" class="headerlink" title="研究兴趣"></a>研究兴趣</h2><ul>
+<li><strong>Terminal Agent</strong>：真实终端环境中的多轮工具调用、工作区状态管理和可复现评测。</li>
+<li><strong>任务合成与验证</strong>：为终端任务设计环境和可执行验收检查，分析任务难度与能力覆盖。</li>
+<li><strong>Agent 后训练</strong>：教师轨迹蒸馏、逐轮监督信号筛选，以及监督微调与强化学习。</li>
+<li><strong>多模态代码理解</strong>：视觉证据、Issue-to-Code 检索与仓库级定位评测。</li>
+</ul>
+
+  </div>
 </section>
 <section class="page__content writing" aria-labelledby="writing">
   <h2 id="writing">近期文章</h2>
