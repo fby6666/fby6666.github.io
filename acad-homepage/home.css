@@ -20,6 +20,10 @@
   display: block;
 }
 
+.boyu-site .greedy-nav .visible-links .masthead__menu-home-item {
+  display: block !important;
+}
+
 .boyu-site .greedy-nav .visible-links a {
   margin: 0 1.25rem 0 0;
 }
