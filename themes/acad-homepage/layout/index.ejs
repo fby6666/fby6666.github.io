@@ -1,0 +1,16 @@
+<%
+  const archiveTitle = page.year ? `${page.year} 年${page.month ? ` ${page.month} 月` : ''}归档` : '归档';
+  const heading = page.category === 'reading' ? '读书笔记' : page.category || page.tag || (page.archive ? archiveTitle : '博客');
+%>
+<section class="page__content">
+  <h1><%= heading %></h1>
+  <nav class="section-links" aria-label="浏览文章">
+    <a href="<%= url_for('archives/') %>">归档</a>
+    <a href="<%= url_for('categories/') %>">分类</a>
+    <a href="<%= url_for('tags/') %>">标签</a>
+  </nav>
+  <%- partial('post-list', { posts: page.posts }) %>
+  <% if (page.total > 1) { %>
+    <nav class="pagination" aria-label="分页"><%- paginator({ prev_text: '上一页', next_text: '下一页' }) %></nav>
+  <% } %>
+</section>

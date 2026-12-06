@@ -1,0 +1,24 @@
+<article class="page__content reading">
+  <header class="reading-header">
+    <a href="<%= url_for('blog/') %>">← 返回博客</a>
+    <h1><%= page.title %></h1>
+    <p class="article-meta">
+      <time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY 年 M 月 D 日') %></time>
+      <% page.categories.forEach(category => { %>
+        <a href="<%= url_for(category.path) %>"><%= category.name === 'reading' ? '读书笔记' : category.name %></a>
+      <% }); %>
+    </p>
+  </header>
+  <% const contents = toc(page.content, { min_depth: 2, max_depth: 3, class: 'contents' }); %>
+  <% if (contents) { %>
+    <nav class="article-toc" aria-label="文章目录">
+      <details open><summary>目录</summary><%- contents %></details>
+    </nav>
+  <% } %>
+  <div class="reading-body"><%- page.content %></div>
+  <% if (page.tags.length) { %>
+    <footer class="section-links">
+      <% page.tags.forEach(tag => { %><a href="<%= url_for(tag.path) %>">#<%= tag.name %></a><% }); %>
+    </footer>
+  <% } %>
+</article>

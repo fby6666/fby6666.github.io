@@ -1,0 +1,61 @@
+<%
+  const title = page.title || (page.category === 'reading' ? '读书笔记' : page.category || page.tag || (page.archive ? '归档' : '博客'));
+  const current = '/' + (page.path || '').replace(/index\.html$/, '');
+  const nav = [
+    ['/', '首页'],
+    ['/cv/', 'CV'],
+    ['/blog/', '博客'],
+    ['/categories/reading/', '读书笔记'],
+    ['/search/', '搜索']
+  ];
+%><!doctype html>
+<html lang="<%= config.language %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="<%= page.description || config.description %>">
+  <title><%= title %> · <%= config.author %></title>
+  <link rel="canonical" href="<%= full_url_for(page.path || '') %>">
+  <link rel="icon" href="<%= url_for('img/avatar.png') %>">
+  <link rel="stylesheet" href="<%= url_for('acad-homepage/main.css') %>">
+  <link rel="stylesheet" href="<%= url_for('acad-homepage/home.css') %>">
+</head>
+<body class="boyu-site">
+  <!-- Adapted from AcadHomepage (MIT). See /acad-homepage/LICENSE.txt. -->
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="masthead">
+    <div class="masthead__inner-wrap">
+      <div class="masthead__menu">
+        <nav id="site-nav" class="greedy-nav" aria-label="主导航">
+          <ul class="visible-links">
+            <% for (const [path, label] of nav) { %>
+              <li class="masthead__menu-item<% if (path === '/') { %> masthead__menu-home-item<% } %>">
+                <a href="<%= url_for(path) %>"<% if (current === path) { %> aria-current="page"<% } %>><%= label %></a>
+              </li>
+            <% } %>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <aside class="sidebar sticky" aria-label="个人资料">
+      <div class="profile_box" itemscope itemtype="https://schema.org/Person">
+        <div class="author__avatar">
+          <img src="<%= url_for('img/avatar.png') %>" width="150" height="150" alt="Boyu 的头像" itemprop="image">
+        </div>
+        <div class="author__content">
+          <p class="author__name" itemprop="name"><%= config.author %></p>
+          <p class="author__bio">大模型算法 · 技术阅读</p>
+          <a class="profile-link" href="https://github.com/fby6666" itemprop="sameAs">GitHub</a>
+        </div>
+      </div>
+    </aside>
+    <div class="page" id="content">
+      <div class="page__inner-wrap">
+        <%- body %>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

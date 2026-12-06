@@ -1,0 +1,10 @@
+<section class="page__content" aria-labelledby="about-me">
+  <h1 id="about-me">关于我</h1>
+  <%- page.content %>
+  <a href="<%= url_for('cv/') %>">查看 CV →</a>
+</section>
+<section class="page__content writing" aria-labelledby="writing">
+  <h2 id="writing">近期文章</h2>
+  <%- partial('post-list', { posts: site.posts.sort('-date').limit(3) }) %>
+  <a href="<%= url_for('blog/') %>">查看全部文章 →</a>
+</section>

@@ -10,7 +10,10 @@ description: MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证�
 
 ## MSynth：强化学习任务合成
 
-![MSynth 任务合成流程](/img/post-training-data-synthesis/msynth.png)
+<figure>
+  <img src="/img/post-training-data-synthesis/msynth.png" width="2022" height="894" loading="lazy" alt="MSynth 从通用和定向管线生成候选任务，并交由 Mill 提炼">
+  <figcaption>MSynth 任务合成流程</figcaption>
+</figure>
 
 ### 通用任务合成（Standard Pipeline）
 
@@ -36,7 +39,10 @@ description: MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证�
 
 ## Mill：自动化验证与提炼
 
-![Mill 任务验证与提炼流程](/img/post-training-data-synthesis/mill.png)
+<figure>
+  <img src="/img/post-training-data-synthesis/mill.png" width="2014" height="814" loading="lazy" alt="Mill 依次执行作者校验、机械门禁、盲测和控制器决策">
+  <figcaption>Mill 任务验证与提炼流程</figcaption>
+</figure>
 
 一个Task 是否是一个合格的Task需要有一套严格记得校验流程，使用judge 通常是带着答案去看题目，模型很容易有一些幻觉或者认知偏差。
 
@@ -84,5 +90,8 @@ description: MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证�
 
 感觉还是真正难的还是去找到这个模型的不熟悉的场景
 
-![Coding Agent 解题轨迹的四个阶段](/img/post-training-data-synthesis/task-difficulty.png)
+<figure>
+  <img src="/img/post-training-data-synthesis/task-difficulty.png" width="2060" height="1062" loading="lazy" alt="编码智能体解题的搜索、规划、执行和验证阶段及各阶段常见问题">
+  <figcaption>Coding Agent 解题轨迹的四个阶段</figcaption>
+</figure>
 

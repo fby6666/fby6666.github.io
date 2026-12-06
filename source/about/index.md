@@ -1,10 +1,7 @@
 ---
 title: 关于我
-layout: about
-banner_img: /img/default.png
+layout: page
 ---
-
-## 关于我
 
 你好！我是 **Boyu**，对大模型算法、理财投资、好用工具的爱好者。
 

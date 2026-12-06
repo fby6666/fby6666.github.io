@@ -1,0 +1,14 @@
+<section class="page__content">
+  <h1>搜索</h1>
+  <form class="site-search" role="search" id="site-search" data-index="<%= url_for('local-search.xml') %>">
+    <label for="search-query">搜索文章标题或正文</label>
+    <div class="search-controls">
+      <input type="search" id="search-query" name="q" required>
+      <button type="submit">搜索</button>
+    </div>
+  </form>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results" class="directory-list"></ul>
+  <noscript><p><a href="<%= url_for('blog/') %>">浏览全部文章</a></p></noscript>
+</section>
+<script defer src="<%= url_for('acad-homepage/search.js') %>"></script>
