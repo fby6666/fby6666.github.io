@@ -1,6 +1,6 @@
 <%
   const title = page.title || (page.category === 'reading' ? '读书笔记' : page.category || page.tag || (page.archive ? '归档' : '博客'));
-  const current = '/' + (page.path || '').replace(/index\.html$/, '');
+  const current = '/' + (page.path || '').replace(/^\/+|index\.html$/g, '');
   const nav = [
     ['/', '首页'],
     ['/cv/', 'CV'],
@@ -30,7 +30,7 @@
           <ul class="visible-links">
             <% for (const [path, label] of nav) { %>
               <li class="masthead__menu-item<% if (path === '/') { %> masthead__menu-home-item<% } %>">
-                <a href="<%= url_for(path) %>"<% if (current === path) { %> aria-current="page"<% } %>><%= label %></a>
+                <a href="<%= current === '/' && path === '/cv/' ? '#cv' : url_for(path) %>"<% if (current === path) { %> aria-current="page"<% } %>><%= label %></a>
               </li>
             <% } %>
           </ul>
