@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="个人技术博客，分享编程经验、生活感悟和读书心得">
+  <title>搜索 · Boyu</title>
+  <link rel="canonical" href="https://fby6666.github.io/search/index.html">
+  <link rel="icon" href="/img/avatar.png">
+  <link rel="stylesheet" href="/acad-homepage/main.css">
+  <link rel="stylesheet" href="/acad-homepage/home.css">
+<meta name="generator" content="Hexo 8.1.1"></head>
+<body class="boyu-site">
+  <!-- Adapted from AcadHomepage (MIT). See /acad-homepage/LICENSE.txt. -->
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="masthead">
+    <div class="masthead__inner-wrap">
+      <div class="masthead__menu">
+        <nav id="site-nav" class="greedy-nav" aria-label="主导航">
+          <ul class="visible-links">
+            
+              <li class="masthead__menu-item masthead__menu-home-item">
+                <a href="/">首页</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/cv/">CV</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/blog/">博客</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/categories/reading/">读书笔记</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/search/" aria-current="page">搜索</a>
+              </li>
+            
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <aside class="sidebar sticky" aria-label="个人资料">
+      <div class="profile_box" itemscope itemtype="https://schema.org/Person">
+        <div class="author__avatar">
+          <img src="/img/avatar.png" width="150" height="150" alt="Boyu 的头像" itemprop="image">
+        </div>
+        <div class="author__content">
+          <p class="author__name" itemprop="name">Boyu</p>
+          <p class="author__bio">大模型算法 · 技术阅读</p>
+          <a class="profile-link" target="_blank" rel="noopener" href="https://github.com/fby6666" itemprop="sameAs">GitHub</a>
+        </div>
+      </div>
+    </aside>
+    <div class="page" id="content">
+      <div class="page__inner-wrap">
+        <section class="page__content">
+  <h1>搜索</h1>
+  <form class="site-search" role="search" id="site-search" data-index="/local-search.xml">
+    <label for="search-query">搜索文章标题或正文</label>
+    <div class="search-controls">
+      <input type="search" id="search-query" name="q" required>
+      <button type="submit">搜索</button>
+    </div>
+  </form>
+  <p id="search-status" role="status"></p>
+  <ul id="search-results" class="directory-list"></ul>
+  <noscript><p><a href="/blog/">浏览全部文章</a></p></noscript>
+</section>
+<script defer src="/acad-homepage/search.js"></script>
+
+      </div>
+    </div>
+  </main>
+</body>
+</html>

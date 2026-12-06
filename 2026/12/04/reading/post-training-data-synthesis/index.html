@@ -1,280 +1,87 @@
-
-
-<!DOCTYPE html>
-<html lang="zh-CN" data-default-color-scheme=auto>
-
-
-
+<!doctype html>
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-
-  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
-  <link rel="icon" href="/img/fluid.png">
-  
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
-  <meta http-equiv="x-ua-compatible" content="ie=edge">
-  
-  <meta name="theme-color" content="#2f4154">
-  <meta name="author" content="Boyu">
-  <meta name="keywords" content="技术博客, 编程, 读书笔记, 生活随笔">
-  
-    <meta name="description" content="MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证流程与任务难度控制。">
-<meta property="og:type" content="article">
-<meta property="og:title" content="MiniMax M4 技术报告阅读：后训练数据合成">
-<meta property="og:url" content="https://fby6666.github.io/2026/12/04/reading/post-training-data-synthesis/index.html">
-<meta property="og:site_name" content="Boyu&#39;s Blog">
-<meta property="og:description" content="MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证流程与任务难度控制。">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://fby6666.github.io/img/post-training-data-synthesis/msynth.png">
-<meta property="og:image" content="https://fby6666.github.io/img/post-training-data-synthesis/mill.png">
-<meta property="og:image" content="https://fby6666.github.io/img/post-training-data-synthesis/task-difficulty.png">
-<meta property="article:published_time" content="2026-12-04T10:23:05.000Z">
-<meta property="article:modified_time" content="2026-12-04T10:41:51.440Z">
-<meta property="article:author" content="Boyu">
-<meta property="article:tag" content="强化学习">
-<meta property="article:tag" content="读书笔记">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://fby6666.github.io/img/post-training-data-synthesis/msynth.png">
-  
-  
-  
-  <title>MiniMax M4 技术报告阅读：后训练数据合成 - Boyu&#39;s Blog</title>
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
-
-
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
-
-
-
-<!-- 主题依赖的图标库，不要自行修改 -->
-<!-- Do not modify the link that theme dependent icons -->
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
-
-
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
-
-
-<link  rel="stylesheet" href="/css/main.css" />
-
-
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
-  
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
-  
-
-
-
-  
-<link rel="stylesheet" href="/css/reading.css">
-
-
-
-  <script id="fluid-configs">
-    var Fluid = window.Fluid || {};
-    Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"fby6666.github.io","root":"/","version":"1.9.8","typing":{"enable":false,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/search.xml","include_content_in_search":true};
-
-    if (CONFIG.web_analytics.follow_dnt) {
-      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
-    }
-  </script>
-  <script  src="/js/utils.js" ></script>
-  <script  src="/js/color-schema.js" ></script>
-  
-
-
-  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MiniMax M4 阅读笔记，记录 MSynth 任务合成、Mill 验证流程与任务难度控制。">
+  <title>MiniMax M4 技术报告阅读：后训练数据合成 · Boyu</title>
+  <link rel="canonical" href="https://fby6666.github.io/2026/12/04/reading/post-training-data-synthesis/">
+  <link rel="icon" href="/img/avatar.png">
+  <link rel="stylesheet" href="/acad-homepage/main.css">
+  <link rel="stylesheet" href="/acad-homepage/home.css">
 <meta name="generator" content="Hexo 8.1.1"></head>
-
-
-<body>
-  
-
-  <header>
-    
-
-<div class="header-inner" style="height: 42vh;">
-  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <strong>Boyu&#39;s Blog</strong>
-    </a>
-
-    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <div class="animated-icon"><span></span><span></span><span></span></div>
-    </button>
-
-    <!-- Collapsible content -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ml-auto text-center">
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/" target="_self">
-                <i class="iconfont icon-home-fill"></i>
-                <span>首页</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/blog/" target="_self">
-                <i class="iconfont icon-code"></i>
-                <span>博客</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/categories/reading/" target="_self">
-                <i class="iconfont icon-books"></i>
-                <span>读书笔记</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/about/" target="_self">
-                <i class="iconfont icon-user-fill"></i>
-                <span>关于</span>
-              </a>
-            </li>
-          
-        
-        
-          <li class="nav-item" id="search-btn">
-            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
-              <i class="iconfont icon-search"></i>
-            </a>
-          </li>
-          
-        
-        
-          <li class="nav-item" id="color-toggle-btn">
-            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
-              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
-            </a>
-          </li>
-        
-      </ul>
-    </div>
-  </div>
-</nav>
-
-  
-
-<div id="banner" class="banner" parallax=true
-     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
-  <div class="full-bg-img">
-    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
-      <div class="banner-text text-center fade-in-up">
-        <div class="h2">
-          
-            <span id="subtitle">MiniMax M4 技术报告阅读：后训练数据合成</span>
-          
-        </div>
-
-        
-          
-  <div class="mt-3">
-    
-    
-      <span class="post-meta">
-        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2026-12-04 18:23" pubdate>
-          2026年12月4日 晚上
-        </time>
-      </span>
-    
-  </div>
-
-  <div class="mt-1">
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-chart"></i>
-        
-          1.6k 字
-        
-      </span>
-    
-
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-clock-fill"></i>
-        
-        
-        
-          14 分钟
-        
-      </span>
-    
-
-    
-    
-  </div>
-
-
-        
+<body class="boyu-site">
+  <!-- Adapted from AcadHomepage (MIT). See /acad-homepage/LICENSE.txt. -->
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="masthead">
+    <div class="masthead__inner-wrap">
+      <div class="masthead__menu">
+        <nav id="site-nav" class="greedy-nav" aria-label="主导航">
+          <ul class="visible-links">
+            
+              <li class="masthead__menu-item masthead__menu-home-item">
+                <a href="/">首页</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/cv/">CV</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/blog/">博客</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/categories/reading/">读书笔记</a>
+              </li>
+            
+              <li class="masthead__menu-item">
+                <a href="/search/">搜索</a>
+              </li>
+            
+          </ul>
+        </nav>
       </div>
-
-      
     </div>
-  </div>
-</div>
-
-</div>
-
   </header>
-
-  <main>
-    
+  <main id="main">
+    <aside class="sidebar sticky" aria-label="个人资料">
+      <div class="profile_box" itemscope itemtype="https://schema.org/Person">
+        <div class="author__avatar">
+          <img src="/img/avatar.png" width="150" height="150" alt="Boyu 的头像" itemprop="image">
+        </div>
+        <div class="author__content">
+          <p class="author__name" itemprop="name">Boyu</p>
+          <p class="author__bio">大模型算法 · 技术阅读</p>
+          <a class="profile-link" target="_blank" rel="noopener" href="https://github.com/fby6666" itemprop="sameAs">GitHub</a>
+        </div>
+      </div>
+    </aside>
+    <div class="page" id="content">
+      <div class="page__inner-wrap">
+        <article class="page__content reading">
+  <header class="reading-header">
+    <a href="/blog/">← 返回博客</a>
+    <h1>MiniMax M4 技术报告阅读：后训练数据合成</h1>
+    <p class="article-meta">
+      <time datetime="2026-12-04">2026 年 12 月 4 日</time>
       
-
-<div class="container-fluid nopadding-x">
-  <div class="row nomargin-x">
-    <div class="side-col d-none d-lg-block col-lg-2">
+        <a href="/categories/reading/">读书笔记</a>
       
+    </p>
+  </header>
+  
+  
+    <nav class="article-toc" aria-label="文章目录">
+      <details open><summary>目录</summary><ol class="contents"><li class="contents-item contents-level-2"><a class="contents-link" href="#MSynth%EF%BC%9A%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0%E4%BB%BB%E5%8A%A1%E5%90%88%E6%88%90"><span class="contents-number">1.</span> <span class="contents-text">MSynth：强化学习任务合成</span></a><ol class="contents-child"><li class="contents-item contents-level-3"><a class="contents-link" href="#%E9%80%9A%E7%94%A8%E4%BB%BB%E5%8A%A1%E5%90%88%E6%88%90%EF%BC%88Standard-Pipeline%EF%BC%89"><span class="contents-number">1.1.</span> <span class="contents-text">通用任务合成（Standard Pipeline）</span></a></li><li class="contents-item contents-level-3"><a class="contents-link" href="#%E4%B8%89%E6%9D%A1%E5%AE%9A%E5%90%91%E5%90%88%E6%88%90%E7%AE%A1%E7%BA%BF%EF%BC%88Targeted-Pipelines%EF%BC%89"><span class="contents-number">1.2.</span> <span class="contents-text">三条定向合成管线（Targeted Pipelines）</span></a></li></ol></li><li class="contents-item contents-level-2"><a class="contents-link" href="#Mill%EF%BC%9A%E8%87%AA%E5%8A%A8%E5%8C%96%E9%AA%8C%E8%AF%81%E4%B8%8E%E6%8F%90%E7%82%BC"><span class="contents-number">2.</span> <span class="contents-text">Mill：自动化验证与提炼</span></a></li><li class="contents-item contents-level-2"><a class="contents-link" href="#%E9%98%85%E8%AF%BB%E6%80%9D%E8%80%83"><span class="contents-number">3.</span> <span class="contents-text">阅读思考</span></a><ol class="contents-child"><li class="contents-item contents-level-3"><a class="contents-link" href="#%E5%A6%82%E4%BD%95%E6%8E%A7%E5%88%B6%E4%BB%BB%E5%8A%A1%E9%9A%BE%E5%BA%A6%EF%BC%9F"><span class="contents-number">3.1.</span> <span class="contents-text">如何控制任务难度？</span></a></li></ol></li></ol></details>
+    </nav>
+  
+  <div class="reading-body"><p><strong>Scaling RL 扩展</strong>到后期本质上来源于持续不断、可验证、且防作弊（Hack-resistant）的任务供给。MiniMax M4 把编程、办公协作、电脑操作 CUA、网络安全这些 domain 的task 全部抽象成<strong>Harbor 格式三元组：<code>(Query, World, Verifier)</code></strong>——解法无关的自然语言需求、隔离可复现的容器&#x2F;虚拟机环境、以及对模型严格隐藏的可执行验证器。</p>
+<h2 id="MSynth：强化学习任务合成"><a href="#MSynth：强化学习任务合成" class="headerlink" title="MSynth：强化学习任务合成"></a>MSynth：强化学习任务合成</h2><figure>
+  <img src="/img/post-training-data-synthesis/msynth.png" width="2022" height="894" loading="lazy" alt="MSynth 从通用和定向管线生成候选任务，并交由 Mill 提炼">
+  <figcaption>MSynth 任务合成流程</figcaption>
+</figure>
 
-    </div>
-
-    <div class="col-lg-8 nopadding-x-md">
-      <div class="container nopadding-x-md" id="board-ctn">
-        <div id="board">
-          <article class="post-content mx-auto">
-            <h1 id="seo-header">MiniMax M4 技术报告阅读：后训练数据合成</h1>
-            
-            
-              <div class="markdown-body">
-                
-                <p><strong>Scaling RL 扩展</strong>到后期本质上来源于持续不断、可验证、且防作弊（Hack-resistant）的任务供给。MiniMax M4 把编程、办公协作、电脑操作 CUA、网络安全这些 domain 的task 全部抽象成<strong>Harbor 格式三元组：<code>(Query, World, Verifier)</code></strong>——解法无关的自然语言需求、隔离可复现的容器&#x2F;虚拟机环境、以及对模型严格隐藏的可执行验证器。</p>
-<h2 id="MSynth：强化学习任务合成"><a href="#MSynth：强化学习任务合成" class="headerlink" title="MSynth：强化学习任务合成"></a>MSynth：强化学习任务合成</h2><p><img src="/img/post-training-data-synthesis/msynth.png" srcset="/img/loading.gif" lazyload alt="MSynth 任务合成流程"></p>
 <h3 id="通用任务合成（Standard-Pipeline）"><a href="#通用任务合成（Standard-Pipeline）" class="headerlink" title="通用任务合成（Standard Pipeline）"></a>通用任务合成（Standard Pipeline）</h3><p>目的：持续挖掘多样化的现实世界场景，并提供可执行沙箱以生成大规模、标准化的Harbor格式候选任务。（也就是说在这条管线是用来进行大而广的分布去进行能力底座的task 合成）</p>
 <p>这一部分也可以理解为模型能力的基石， 但是有一些高难度的长尾分布的场景在这样的通用管线是很稀疏的，为了解决这种长尾场景的问题后续又进行了三种针对弱点的定向的任务合成。</p>
 <h3 id="三条定向合成管线（Targeted-Pipelines）"><a href="#三条定向合成管线（Targeted-Pipelines）" class="headerlink" title="三条定向合成管线（Targeted Pipelines）"></a>三条定向合成管线（Targeted Pipelines）</h3><p><strong>弱项定向合成（Weak-Category Synthesis）</strong>：</p>
@@ -284,7 +91,11 @@
 <p>合成完任务后先让当前策略跑几遍，如果模型根本复现不出那个错误，<strong>直接丢弃该任务</strong>（稳定重现那个真实错误）。</p>
 <p>其实在terminal universe中提到了就是根据轨迹其实也有部分可以去进行这个最小的基础环境的合成，这里可能希望环境更加真实。</p>
 <p><strong>工作区快照重放（Workspace Snapshot Replay）</strong>：针对授权的内部反馈，直接恢复初始工作区容器快照并脱敏，完整保留日志里根本还原不出来的复杂依赖树和构建配置。</p>
-<h2 id="Mill：自动化验证与提炼"><a href="#Mill：自动化验证与提炼" class="headerlink" title="Mill：自动化验证与提炼"></a>Mill：自动化验证与提炼</h2><p><img src="/img/post-training-data-synthesis/mill.png" srcset="/img/loading.gif" lazyload alt="Mill 任务验证与提炼流程"></p>
+<h2 id="Mill：自动化验证与提炼"><a href="#Mill：自动化验证与提炼" class="headerlink" title="Mill：自动化验证与提炼"></a>Mill：自动化验证与提炼</h2><figure>
+  <img src="/img/post-training-data-synthesis/mill.png" width="2014" height="814" loading="lazy" alt="Mill 依次执行作者校验、机械门禁、盲测和控制器决策">
+  <figcaption>Mill 任务验证与提炼流程</figcaption>
+</figure>
+
 <p>一个Task 是否是一个合格的Task需要有一套严格记得校验流程，使用judge 通常是带着答案去看题目，模型很容易有一些幻觉或者认知偏差。</p>
 <p>其实这里大部分也就是和TB的Harbor的合格task流程很接近只是更加丰富。</p>
 <p><strong>盲写替代解法（Author 阶段 A）</strong>：固定需求和基础镜像不动。Author Agent 严禁看原参考补丁和原测试，只看需求文档自己拆解显性&#x2F;隐性需求，写一份独立的替代解法（Alternative）。</p>
@@ -312,348 +123,21 @@
 <p>寻找长尾困难场景和技能？或者如何低成本的做这件事并且真实而不是为了难而难</p>
 <p>就像这个博客里面去进行Code Agent的轨迹行为模式分析去进行其实这里就包含了很多元能力 <a target="_blank" rel="noopener" href="https://kokolerk.github.io/blog/rl-trajectory-audit/">https://kokolerk.github.io/blog/rl-trajectory-audit/</a></p>
 <p>感觉还是真正难的还是去找到这个模型的不熟悉的场景</p>
-<p><img src="/img/post-training-data-synthesis/task-difficulty.png" srcset="/img/loading.gif" lazyload alt="Coding Agent 解题轨迹的四个阶段"></p>
+<figure>
+  <img src="/img/post-training-data-synthesis/task-difficulty.png" width="2060" height="1062" loading="lazy" alt="编码智能体解题的搜索、规划、执行和验证阶段及各阶段常见问题">
+  <figcaption>Coding Agent 解题轨迹的四个阶段</figcaption>
+</figure>
 
-                
-              </div>
-            
-            <hr/>
-            <div>
-              <div class="post-metas my-3">
-  
-    <div class="post-meta mr-3 d-flex align-items-center">
-      <i class="iconfont icon-category"></i>
-      
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/reading/" class="category-chain-item">reading</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-    </div>
-  
-  
-    <div class="post-meta">
-      <i class="iconfont icon-tags"></i>
-      
-        <a href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/" class="print-no-link">#读书笔记</a>
-      
-        <a href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/" class="print-no-link">#强化学习</a>
-      
-    </div>
-  
 </div>
-
-
-              
   
+    <footer class="section-links">
+      <a href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a><a href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a>
+    </footer>
+  
+</article>
 
-  <div class="license-box my-3">
-    <div class="license-title">
-      <div>MiniMax M4 技术报告阅读：后训练数据合成</div>
-      <div>https://fby6666.github.io/2026/12/04/reading/post-training-data-synthesis/</div>
-    </div>
-    <div class="license-meta">
-      
-        <div class="license-meta-item">
-          <div>作者</div>
-          <div>Boyu</div>
-        </div>
-      
-      
-        <div class="license-meta-item license-meta-date">
-          <div>发布于</div>
-          <div>2026年12月4日</div>
-        </div>
-      
-      
-      
-        <div class="license-meta-item">
-          <div>许可协议</div>
-          <div>
-            
-              
-              
-                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
-                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
-                    <i class="iconfont icon-cc-by"></i>
-                  </span>
-                </a>
-              
-            
-          </div>
-        </div>
-      
-    </div>
-    <div class="license-icon iconfont"></div>
-  </div>
-
-
-
-              
-                <div class="post-prevnext my-3">
-                  <article class="post-prev col-6">
-                    
-                    
-                  </article>
-                  <article class="post-next col-6">
-                    
-                    
-                  </article>
-                </div>
-              
-            </div>
-
-            
-          </article>
-        </div>
       </div>
     </div>
-
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
-
-    </div>
-  </div>
-</div>
-
-
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-
-
-
-
-    
-
-    
-      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
-        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
-      </a>
-    
-
-    
-      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-     aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header text-center">
-        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
-        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body mx-3">
-        <div class="md-form mb-5">
-          <input type="text" id="local-search-input" class="form-control validate">
-          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
-        </div>
-        <div class="list-group" id="local-search-result"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-    
-
-    
   </main>
-
-  <footer>
-    <div class="footer-inner">
-  
-    <div class="footer-content">
-      <p>&copy; {year} Boyu | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank">Fluid</a></p>
-    </div>
-  
-  
-  
-</div>
-
-  </footer>
-
-  <!-- Scripts -->
-  
-  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
-  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
-
-  <script>
-    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
-    NProgress.start()
-    window.addEventListener('load', function() {
-      NProgress.done();
-    })
-  </script>
-
-
-<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
-<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
-<script  src="/js/events.js" ></script>
-<script  src="/js/plugins.js" ></script>
-
-
-
-
-
-  
-    <script  src="/js/img-lazyload.js" ></script>
-  
-
-
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    window.tocbot.init(Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc));
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-      }
-    });
-  });
-</script>
-
-
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
-
-  <script>Fluid.plugins.codeWidget();</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
-    window.anchors.options = {
-      placement: CONFIG.anchorjs.placement,
-      visible  : CONFIG.anchorjs.visible
-    };
-    if (CONFIG.anchorjs.icon) {
-      window.anchors.options.icon = CONFIG.anchorjs.icon;
-    }
-    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-    var res = [];
-    for (var item of el) {
-      res.push('.markdown-body > ' + item.trim());
-    }
-    if (CONFIG.anchorjs.placement === 'left') {
-      window.anchors.options.class = 'anchorjs-link-left';
-    }
-    window.anchors.add(res.join(', '));
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('anchors' in window) {
-        anchors.removeAll();
-        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-        var res = [];
-        for (var item of el) {
-          res.push('.markdown-body > ' + item.trim());
-        }
-        if (CONFIG.anchorjs.placement === 'left') {
-          anchors.options.class = 'anchorjs-link-left';
-        }
-        anchors.add(res.join(', '));
-      }
-    });
-  });
-</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
-    Fluid.plugins.fancyBox();
-  });
-</script>
-
-
-  <script>Fluid.plugins.imageCaption();</script>
-
-  <script  src="/js/local-search.js" ></script>
-
-
-
-
-
-<!-- 主题的启动项，将它保持在最底部 -->
-<!-- the boot of the theme, keep it at the bottom -->
-<script  src="/js/boot.js" ></script>
-
-
-  
-
-  <noscript>
-    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
-  </noscript>
 </body>
 </html>
