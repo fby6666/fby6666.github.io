@@ -79,6 +79,7 @@
             <li><button type="button" class="sidebar-link" data-route="appendix-a"><span class="sb-pill sb-pill-app">A</span><span class="sb-text">今日真实行情信号扫描表</span></button></li>
             <li><button type="button" class="sidebar-link" data-route="appendix-b"><span class="sb-pill sb-pill-app">B</span><span class="sb-text">仓位与纪律试算练习</span></button></li>
             <li><button type="button" class="sidebar-link" data-route="appendix-c"><span class="sb-pill sb-pill-app">C</span><span class="sb-text">全量 185 条原帖验真账本</span></button></li>
+            <li><button type="button" class="sidebar-link" data-route="appendix-d"><span class="sb-pill sb-pill-app">D</span><span class="sb-text">核心术语大白话词典</span></button></li>
           </ul>
         </div>
 
@@ -144,7 +145,7 @@
                   <th class="num">收盘价 / 日期</th>
                   <th class="num">日涨跌</th>
                   <th>反转状态</th>
-                  <th class="num">抗跌 α<sub>down</sub></th>
+                  <th class="num"><button type="button" class="glossary-term" data-glossary-key="alpha_down">抗跌 α<sub>down</sub></button></th>
                   <th class="num">评分</th>
                   <th>建议动作</th>
                 </tr>
@@ -179,7 +180,7 @@
             </div>
             <div id="signal-kline-chart" class="chart-box-main"></div>
             <div class="rs-bar">
-              <span>相对强弱曲线 RS（<span id="detail-rs-bench">vs QQQ</span>，起点=100）</span>
+              <span><button type="button" class="glossary-term" data-glossary-key="rs">相对强弱曲线 RS</button>（<span id="detail-rs-bench">vs QQQ</span>，起点=100）</span>
               <span class="mono muted-text" id="detail-metrics-strip">—</span>
             </div>
             <div id="signal-rs-chart" class="chart-box-rs"></div>
@@ -288,7 +289,7 @@
 
             <div class="form-grid-2">
               <div class="form-row">
-                <label for="tactics-atr">参考 ATR14 ($)</label>
+                <label for="tactics-atr">参考 <button type="button" class="glossary-term" data-glossary-key="atr14">ATR14</button> ($)</label>
                 <input id="tactics-atr" type="number" min="0.0001" step="any" value="3.5" required />
               </div>
               <div class="form-row">
@@ -396,6 +397,44 @@
             <span class="cn-dir">上一章</span>
             <span class="cn-title">← 附录 B · 仓位与纪律试算练习</span>
           </button>
+          <button type="button" class="chapter-nav-btn align-right" data-nav-target="appendix-d">
+            <span class="cn-dir">下一章</span>
+            <span class="cn-title">附录 D · 核心术语大白话词典 →</span>
+          </button>
+        </nav>
+      </article>
+
+      <!-- Appendix D: Plain-Chinese Terminology Glossary -->
+      <article class="doc-page" id="view-appendix-d">
+        <div class="doc-kicker">实盘对照与全量档案 · 附录 D</div>
+        <h1 class="doc-h1">核心术语大白话词典</h1>
+        <p class="doc-lead">
+          将全站 8 章教程与实盘监控表里反复出现的 28 个核心宏观、均线、风控、财报估值与加密合约术语翻译成 3 秒读懂的大白话，并附上关键阈值读法、真实数字举例与对应教程章节跳转。
+        </p>
+
+        <div class="ledger-toolbar">
+          <div class="text-tabs ledger-tabs" id="glossary-cat-tabs" role="tablist" aria-label="术语分类筛选">
+            <button type="button" data-glossary-cat="ALL" class="active">全部术语 (<span id="gl-cnt-all">28</span>)</button>
+            <button type="button" data-glossary-cat="macro_vol">宏观与波动率</button>
+            <button type="button" data-glossary-cat="trend_structure">趋势与强弱结构</button>
+            <button type="button" data-glossary-cat="sizing_risk">仓位与风险单位</button>
+            <button type="button" data-glossary-cat="fundamental_crypto">财报与加密合约</button>
+          </div>
+          <div class="ledger-search-row">
+            <input type="search" id="glossary-search" class="doc-search ledger-search" placeholder="输入术语、缩写或关键词筛选（如 VIX、HY OAS、ATR14、β、CapEx、资金费率、冲高）…" />
+            <span class="mono muted-text ledger-match-count" id="glossary-match-count">—</span>
+          </div>
+        </div>
+
+        <div id="glossary-content">
+          <div class="doc-loading">正在加载核心术语大白话词典…</div>
+        </div>
+
+        <nav class="chapter-footer" aria-label="章节导航">
+          <button type="button" class="chapter-nav-btn" data-nav-target="appendix-c">
+            <span class="cn-dir">上一章</span>
+            <span class="cn-title">← 附录 C · 全量 185 条原帖验真账本</span>
+          </button>
           <button type="button" class="chapter-nav-btn align-right" data-nav-target="lesson-1">
             <span class="cn-dir">返回开头</span>
             <span class="cn-title">第01章 · 宏观流动性与波动率状态 →</span>
@@ -404,6 +443,8 @@
       </article>
     </main>
   </div>
+
+  <div id="glossary-popover" class="glossary-popover" role="dialog" aria-label="术语大白话解释" aria-hidden="true"></div>
 
   <footer class="doc-footer">
     <div class="doc-footer-inner">

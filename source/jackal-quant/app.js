@@ -20,7 +20,7 @@
   const C_TEXT = "#6F6E69";
   const C_COMPARE_FALLBACK = ["#64748B", "#15803D", "#1D4ED8", "#B45309", "#B91C1C", "#6D28D9"];
 
-  const APPENDIX_ROUTES = ["appendix-a", "appendix-b", "appendix-c"];
+  const APPENDIX_ROUTES = ["appendix-a", "appendix-b", "appendix-c", "appendix-d"];
 
   let ROUTE_ORDER = [
     "lesson-1",
@@ -34,6 +34,7 @@
     "appendix-a",
     "appendix-b",
     "appendix-c",
+    "appendix-d",
   ];
 
   const CIRCLED_NUMS = [
@@ -73,6 +74,7 @@
     "appendix-a": "附录 A · 今日真实行情信号扫描表",
     "appendix-b": "附录 B · 仓位与纪律试算练习",
     "appendix-c": "附录 C · 全量 185 条原帖验真账本",
+    "appendix-d": "附录 D · 核心术语大白话词典",
   };
 
   const ROUTE_SHORT_BADGES = {
@@ -87,6 +89,7 @@
     "appendix-a": "附录A",
     "appendix-b": "附录B",
     "appendix-c": "附录C",
+    "appendix-d": "附录D",
   };
 
   const state = {
@@ -116,6 +119,13 @@
     sourcesQuery: "",
     highlightedSourceId: null,
     expandedPostIds: new Set(),
+    glossaryData: null,
+    glossaryByKey: {},
+    glossaryMatchRegex: null,
+    glossaryAliasToKey: {},
+    glossaryCatFilter: "ALL",
+    glossaryQuery: "",
+    highlightedTermKey: null,
     resilienceFilterOn: true,
     activeMarkerIdx: -1,
     currentLessonMarkers: [],
@@ -148,6 +158,86 @@
       .trim();
   }
 
+  function escapeRegExp(str) {
+    return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function buildGlossaryIndex(data) {
+    state.glossaryData = data || null;
+    state.glossaryByKey = {};
+    state.glossaryAliasToKey = {};
+    state.glossaryMatchRegex = null;
+
+    const terms = (data && Array.isArray(data.terms)) ? data.terms : [];
+    const aliasPairs = [];
+    terms.forEach((t) => {
+      if (!t || !t.key) return;
+      state.glossaryByKey[t.key] = t;
+      const aliases = Array.isArray(t.aliases) ? t.aliases : [t.term_display];
+      aliases.forEach((al) => {
+        const clean = String(al || "").trim();
+        if (!clean || clean.length < 2) return;
+        const lower = clean.toLowerCase();
+        if (!state.glossaryAliasToKey[lower]) {
+          state.glossaryAliasToKey[lower] = t.key;
+          aliasPairs.push(clean);
+        }
+      });
+    });
+
+    // Sort longest first so "VIX / VIX3M" matches before "VIX", "EMA200" before "EMA20"
+    aliasPairs.sort((a, b) => b.length - a.length);
+    if (aliasPairs.length) {
+      const parts = aliasPairs.map((al) => {
+        const escaped = escapeRegExp(al);
+        const startsAscii = /^[A-Za-z0-9]/.test(al);
+        const endsAscii = /[A-Za-z0-9]$/.test(al);
+        return (startsAscii ? "(?<![A-Za-z0-9_])" : "") + escaped + (endsAscii ? "(?![A-Za-z0-9_])" : "");
+      });
+      try {
+        state.glossaryMatchRegex = new RegExp(parts.join("|"), "g");
+      } catch (e) {
+        // Safari/older fallback without lookbehind
+        const fallbackParts = aliasPairs.map((al) => escapeRegExp(al));
+        state.glossaryMatchRegex = new RegExp(fallbackParts.join("|"), "g");
+      }
+    }
+  }
+
+  function decorateGlossaryHtml(html, usedKeys) {
+    if (!html || !state.glossaryMatchRegex) return html;
+    const seen = usedKeys || null;
+    const tokens = String(html).split(/(<[^>]+>)/g);
+    let insideInteractive = 0;
+
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (!tok) continue;
+      if (tok.charAt(0) === "<") {
+        const low = tok.toLowerCase();
+        if (/^<(button|a|sub|sup|code)\b/.test(low)) insideInteractive++;
+        else if (/^<\/(button|a|sub|sup|code)\b/.test(low) && insideInteractive > 0) insideInteractive--;
+        continue;
+      }
+      if (insideInteractive > 0) continue;
+      state.glossaryMatchRegex.lastIndex = 0;
+      tokens[i] = tok.replace(state.glossaryMatchRegex, (match) => {
+        const key = state.glossaryAliasToKey[match.toLowerCase()];
+        if (!key || !state.glossaryByKey[key]) return match;
+        if (seen && seen.has(key)) return match;
+        if (seen) seen.add(key);
+        return (
+          '<button type="button" class="glossary-term" data-glossary-key="' +
+          esc(key) +
+          '">' +
+          match +
+          "</button>"
+        );
+      });
+    }
+    return tokens.join("");
+  }
+
   function formatInlineTypography(val, opts) {
     const options = opts || {};
     const cleaned = options.keepEmoji ? String(val ?? "") : stripUiEmoji(val);
@@ -168,6 +258,9 @@
       .replace(/&lt;=/g, "≤")
       .replace(/-&gt;/g, "→")
       .replace(/(^|[\s（(])\+-/g, "$1±");
+    if (options.glossary) {
+      h = decorateGlossaryHtml(h, options.glossaryUsedKeys || null);
+    }
     return h;
   }
 
@@ -390,6 +483,18 @@
     } catch (e) {
       state.staticMode = true;
       return apiGet("./data/sources.json");
+    }
+  }
+
+  async function fetchGlossaryData() {
+    if (state.staticMode) {
+      return apiGet("./data/glossary.json");
+    }
+    try {
+      return await apiGet("/api/glossary");
+    } catch (e) {
+      state.staticMode = true;
+      return apiGet("./data/glossary.json");
     }
   }
 
@@ -1077,10 +1182,14 @@
     });
 
     const isLesson = target.startsWith("lesson-");
+    closeGlossaryPopover();
     $("view-lesson").classList.toggle("active", isLesson);
     $("view-appendix-a").classList.toggle("active", target === "appendix-a");
     $("view-appendix-b").classList.toggle("active", target === "appendix-b");
     $("view-appendix-c").classList.toggle("active", target === "appendix-c");
+    if ($("view-appendix-d")) {
+      $("view-appendix-d").classList.toggle("active", target === "appendix-d");
+    }
 
     if (isLesson) {
       renderLesson(target);
@@ -1110,6 +1219,23 @@
           if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
         });
       }
+    } else if (target === "appendix-d") {
+      if (options.termKey) {
+        state.highlightedTermKey = options.termKey;
+        state.glossaryCatFilter = "ALL";
+        state.glossaryQuery = "";
+        if ($("glossary-search")) $("glossary-search").value = "";
+        syncGlossaryCatTabUI();
+      }
+      renderAppendixD();
+      if (options.termKey) {
+        requestAnimationFrame(() => {
+          const card = document.querySelector(
+            '[data-glossary-card="' + options.termKey + '"]'
+          );
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
     }
 
     if (!options.skipHash && window.location.hash !== "#" + target) {
@@ -1118,7 +1244,7 @@
       } catch (e) {}
     }
 
-    if (!options.keepScroll && !options.sourceId) {
+    if (!options.keepScroll && !options.sourceId && !options.termKey) {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     requestAnimationFrame(updateReadingProgress);
@@ -1380,8 +1506,50 @@
     if (indicators.length) {
       html +=
         '<p class="macro-inline-note"><strong>本章涉及的核心监控指标：</strong>' +
-        indicators.map((x) => formatInlineTypography(x)).join(" · ") +
+        indicators.map((x) => formatInlineTypography(x, { glossary: true })).join(" · ") +
         "</p>";
+    }
+
+    // Per-chapter plain-Chinese glossary box ("本章关键术语速懂")
+    const chapterGlossary =
+      Array.isArray(lesson.glossary_terms) && lesson.glossary_terms.length
+        ? lesson.glossary_terms
+        : ((state.glossaryData &&
+            state.glossaryData.chapter_glossary_keys &&
+            state.glossaryData.chapter_glossary_keys[lesson.id]) || [])
+            .map((k) => state.glossaryByKey[k])
+            .filter(Boolean);
+
+    if (chapterGlossary.length) {
+      html +=
+        '<section class="chapter-glossary-card" aria-label="本章关键术语速懂">' +
+        '<div class="cg-head">' +
+        '<div class="cg-head-left">' +
+        '<span class="cg-title">本章关键术语速懂</span>' +
+        '<span class="cg-sub">3 秒看懂本章核心词，点击正文虚线下划线术语可随时呼出解释</span>' +
+        "</div>" +
+        '<button type="button" class="text-link-btn cg-all-btn" data-nav-target="appendix-d">全部 28 条术语词典 →</button>' +
+        "</div>" +
+        '<div class="cg-grid">' +
+        chapterGlossary
+          .map(
+            (term) =>
+              '<div class="cg-item">' +
+              '<div class="cg-term-row">' +
+              '<button type="button" class="glossary-term cg-term-btn" data-glossary-key="' +
+              esc(term.key) +
+              '">' +
+              formatInlineTypography(term.term_display) +
+              "</button>" +
+              "</div>" +
+              '<p class="cg-desc">' +
+              formatInlineTypography(term.one_liner_zh) +
+              "</p>" +
+              "</div>"
+          )
+          .join("") +
+        "</div>" +
+        "</section>";
     }
 
     // Editorial Quote (preserve clean paragraph breaks)
@@ -1422,7 +1590,8 @@
         "</blockquote>";
     }
 
-    // Prose sections
+    // Prose sections (inline dotted-underline tooltips on first key occurrence per chapter)
+    const chapterUsedGlossaryKeys = new Set();
     sections.forEach((sec) => {
       const paras = Array.isArray(sec.paragraphs)
         ? sec.paragraphs
@@ -1432,10 +1601,20 @@
       html +=
         '<section class="doc-section">' +
         (sec.heading ? "<h2>" + formatInlineTypography(sec.heading) + "</h2>" : "") +
-        paras.map((p) => formatParagraphsHtml(p)).join("") +
+        paras
+          .map((p) =>
+            formatParagraphsHtml(p, {
+              glossary: true,
+              glossaryUsedKeys: chapterUsedGlossaryKeys,
+            })
+          )
+          .join("") +
         (sec.key_takeaway
           ? '<div class="takeaway-note"><strong>要点小结：</strong>' +
-            formatInlineTypography(sec.key_takeaway) +
+            formatInlineTypography(sec.key_takeaway, {
+              glossary: true,
+              glossaryUsedKeys: chapterUsedGlossaryKeys,
+            }) +
             "</div>"
           : "") +
         "</section>";
@@ -1453,7 +1632,9 @@
           ? '<div class="formula-code">' + formatInlineTypography(formula.formula) + "</div>"
           : "") +
         (formula.plain_explanation
-          ? '<p class="formula-plain">' + formatInlineTypography(formula.plain_explanation) + "</p>"
+          ? '<p class="formula-plain">' +
+            formatInlineTypography(formula.plain_explanation, { glossary: true }) +
+            "</p>"
           : "") +
         (vars.length
           ? '<table class="formula-vars"><tbody>' +
@@ -1461,9 +1642,9 @@
               .map(
                 (v) =>
                   "<tr><td>" +
-                  formatInlineTypography(v.symbol || v.name || "") +
+                  formatInlineTypography(v.symbol || v.name || "", { glossary: true }) +
                   "</td><td>" +
-                  formatInlineTypography(v.meaning || v.description || "") +
+                  formatInlineTypography(v.meaning || v.description || "", { glossary: true }) +
                   "</td></tr>"
               )
               .join("") +
@@ -1687,6 +1868,7 @@
         const closeAt = c.close_at_post;
         const ret5 = c.ret_5d_pct;
         const ret20 = c.ret_20d_pct;
+        const maxGain20 = c.max_gain_20d_pct;
         const maxDd20 = c.max_dd_20d_pct;
         const excess20 = c.excess_20d_pct;
         const analysis = stripUiEmoji(
@@ -1706,7 +1888,7 @@
         if (ret5 !== null && ret5 !== undefined && ret5 !== "") {
           const cls5 = Number(ret5) >= 0 ? "pos" : "neg";
           metricCells.push(
-            '<div class="case-metric-cell"><span class="mk">事后 5 日真实涨跌</span><span class="mv ' +
+            '<div class="case-metric-cell"><span class="mk">事后 5 日涨跌</span><span class="mv ' +
               cls5 +
               '">' +
               fmtSigned(ret5, 2, "%") +
@@ -1716,16 +1898,29 @@
         if (ret20 !== null && ret20 !== undefined && ret20 !== "") {
           const cls20 = Number(ret20) >= 0 ? "pos" : "neg";
           metricCells.push(
-            '<div class="case-metric-cell"><span class="mk">事后 20 日真实涨跌</span><span class="mv ' +
+            '<div class="case-metric-cell"><span class="mk">事后 20 日涨跌</span><span class="mv ' +
               cls20 +
               '">' +
               fmtSigned(ret20, 2, "%") +
               "</span></div>"
           );
         }
-        if (maxDd20 !== null && maxDd20 !== undefined && maxDd20 !== "") {
+        if (maxGain20 !== null && maxGain20 !== undefined && maxGain20 !== "") {
+          const clsMg = Number(maxGain20) >= 0 ? "pos" : "neg";
           metricCells.push(
-            '<div class="case-metric-cell"><span class="mk">20 日最大回撤</span><span class="mv neg">' +
+            '<div class="case-metric-cell"><span class="mk"><button type="button" class="glossary-term" data-glossary-key="excursion_20d">20日内最高冲高</button></span><span class="mv ' +
+              clsMg +
+              '">' +
+              fmtSigned(maxGain20, 2, "%") +
+              "</span></div>"
+          );
+        }
+        if (maxDd20 !== null && maxDd20 !== undefined && maxDd20 !== "") {
+          const clsDd = Number(maxDd20) >= 0 ? "pos" : "neg";
+          metricCells.push(
+            '<div class="case-metric-cell"><span class="mk"><button type="button" class="glossary-term" data-glossary-key="excursion_20d">20日内最低下探</button></span><span class="mv ' +
+              clsDd +
+              '">' +
               fmtSigned(maxDd20, 2, "%") +
               "</span></div>"
           );
@@ -1894,6 +2089,7 @@
         cleanLabel: fullLabel,
         ret5: m.ret_5d_pct,
         ret20: m.ret_20d_pct,
+        maxGain20: m.max_gain_20d_pct,
         maxDd20: m.max_dd_20d_pct,
         url: isSafeHttpUrl(m.url) ? m.url : "",
         postId: String(m.post_id || ""),
@@ -1933,8 +2129,13 @@
       const c20 = Number(m.ret20) >= 0 ? "pos" : "neg";
       parts.push('<span>20D <strong class="' + c20 + '">' + fmtSigned(m.ret20, 1, "%") + "</strong></span>");
     }
+    if (m.maxGain20 !== null && m.maxGain20 !== undefined && m.maxGain20 !== "") {
+      const cmg = Number(m.maxGain20) >= 0 ? "pos" : "neg";
+      parts.push('<span>20日冲高 <strong class="' + cmg + '">' + fmtSigned(m.maxGain20, 1, "%") + "</strong></span>");
+    }
     if (m.maxDd20 !== null && m.maxDd20 !== undefined && m.maxDd20 !== "") {
-      parts.push('<span>MDD <strong class="neg">' + fmtSigned(m.maxDd20, 1, "%") + "</strong></span>");
+      const cdd = Number(m.maxDd20) >= 0 ? "pos" : "neg";
+      parts.push('<span>20日下探 <strong class="' + cdd + '">' + fmtSigned(m.maxDd20, 1, "%") + "</strong></span>");
     }
     return parts.join("");
   }
@@ -2912,10 +3113,10 @@
   // Exercise: 185-Post Misfire & Failure-Mode Replay (Ch 06)
   function renderExerciseMisfireReplay(mount, cfg) {
     const total = Number(cfg.total_posts ?? 185);
-    const verified = Number(cfg.directional_verified ?? 58);
-    const hitCount = Number(cfg.directional_validated ?? 38);
-    const hitRate = Number(cfg.hit_rate_pct ?? 65.5);
-    const diverged = Number(cfg.diverged_count ?? 20);
+    const verified = Number(cfg.directional_verified ?? 57);
+    const hitCount = Number(cfg.directional_validated ?? 36);
+    const hitRate = Number(cfg.hit_rate_pct ?? 63.2);
+    const diverged = Number(cfg.diverged_count ?? 21);
     const modes = Array.isArray(cfg.failure_modes) ? cfg.failure_modes : [];
 
     mount.innerHTML =
@@ -4246,6 +4447,7 @@
     const closeAt = post.close_at_post;
     const ret5 = post.ret_5d_pct;
     const ret20 = post.ret_20d_pct;
+    const maxGain20 = post.max_gain_20d_pct;
     const maxDd20 = post.max_dd_20d_pct;
     const excess20 = post.excess_20d_pct;
 
@@ -4288,9 +4490,22 @@
             "</strong></span>"
         );
       }
-      if (maxDd20 !== null && maxDd20 !== undefined && maxDd20 !== "") {
+      if (maxGain20 !== null && maxGain20 !== undefined && maxGain20 !== "") {
+        const cmg = Number(maxGain20) >= 0 ? "pos" : "neg";
         items.push(
-          '<span class="pm-item">20 日最大回撤 <strong class="neg">' +
+          '<span class="pm-item"><button type="button" class="glossary-term" data-glossary-key="excursion_20d">20日内最高冲高</button> <strong class="' +
+            cmg +
+            '">' +
+            fmtSigned(maxGain20, 2, "%") +
+            "</strong></span>"
+        );
+      }
+      if (maxDd20 !== null && maxDd20 !== undefined && maxDd20 !== "") {
+        const cdd = Number(maxDd20) >= 0 ? "pos" : "neg";
+        items.push(
+          '<span class="pm-item"><button type="button" class="glossary-term" data-glossary-key="excursion_20d">20日内最低下探</button> <strong class="' +
+            cdd +
+            '">' +
             fmtSigned(maxDd20, 2, "%") +
             "</strong></span>"
         );
@@ -4544,6 +4759,246 @@
     }
   }
 
+  // ==================== Glossary Popover & Appendix D ====================
+  let glossaryHideTimer = null;
+  let glossaryActiveKey = null;
+  let glossaryPinned = false;
+  let glossaryAnchorEl = null;
+
+  function clearGlossaryHideTimer() {
+    if (glossaryHideTimer) {
+      clearTimeout(glossaryHideTimer);
+      glossaryHideTimer = null;
+    }
+  }
+
+  function closeGlossaryPopover() {
+    clearGlossaryHideTimer();
+    const pop = $("glossary-popover");
+    if (pop) {
+      pop.classList.remove("open");
+      pop.setAttribute("aria-hidden", "true");
+    }
+    glossaryActiveKey = null;
+    glossaryPinned = false;
+    glossaryAnchorEl = null;
+  }
+
+  function positionGlossaryPopover(anchorEl) {
+    const pop = $("glossary-popover");
+    if (!pop || !anchorEl) return;
+    const rect = anchorEl.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    const popW = Math.min(360, vw - 24);
+    pop.style.width = popW + "px";
+
+    // Measure height after making visible off-screen if needed
+    const popH = pop.offsetHeight || 190;
+    let left = rect.left + rect.width / 2 - popW / 2;
+    left = Math.max(12, Math.min(left, vw - popW - 12));
+
+    let top = rect.bottom + 8;
+    if (top + popH > vh - 12 && rect.top - popH - 8 >= 12) {
+      top = rect.top - popH - 8;
+    } else if (top + popH > vh - 12) {
+      top = Math.max(12, vh - popH - 12);
+    }
+
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+  }
+
+  function openGlossaryPopover(termKey, anchorEl, pinned) {
+    const pop = $("glossary-popover");
+    const term = state.glossaryByKey[termKey];
+    if (!pop || !term || !anchorEl) return;
+
+    clearGlossaryHideTimer();
+    glossaryActiveKey = termKey;
+    glossaryPinned = Boolean(pinned);
+    glossaryAnchorEl = anchorEl;
+
+    const chTitle = ROUTE_TITLES[term.related_chapter_id] || "";
+    pop.innerHTML =
+      '<div class="gp-head">' +
+      '<div class="gp-title-wrap">' +
+      '<div class="gp-term">' +
+      formatInlineTypography(term.term_display) +
+      "</div>" +
+      (term.full_name
+        ? '<div class="gp-full">' + esc(term.full_name) + "</div>"
+        : "") +
+      "</div>" +
+      '<button type="button" class="gp-close" data-gp-close="1" aria-label="关闭">×</button>' +
+      "</div>" +
+      '<p class="gp-one-liner">' +
+      formatInlineTypography(term.one_liner_zh) +
+      "</p>" +
+      (term.thresholds_zh
+        ? '<div class="gp-thresholds"><strong>怎么读阈值：</strong>' +
+          formatInlineTypography(term.thresholds_zh) +
+          "</div>"
+        : "") +
+      '<div class="gp-foot">' +
+      (term.related_chapter_id && chTitle
+        ? '<button type="button" class="text-link-btn gp-link" data-gp-chapter="' +
+          esc(term.related_chapter_id) +
+          '">' +
+          esc(ROUTE_SHORT_BADGES[term.related_chapter_id] || "相关章节") +
+          " 详解 →</button>"
+        : "<span></span>") +
+      '<button type="button" class="text-link-btn gp-link" data-gp-dict="' +
+      esc(term.key) +
+      '">附录 D 词典 →</button>' +
+      "</div>";
+
+    pop.classList.add("open");
+    pop.setAttribute("aria-hidden", "false");
+    positionGlossaryPopover(anchorEl);
+  }
+
+  async function loadGlossary() {
+    try {
+      const data = await fetchGlossaryData();
+      buildGlossaryIndex(data);
+      const allCnt = $("gl-cnt-all");
+      if (allCnt && data && data.total_count) {
+        allCnt.textContent = String(data.total_count);
+      }
+      if (state.route === "appendix-d") {
+        renderAppendixD();
+      }
+    } catch (e) {
+      // Non-fatal fallback
+    }
+  }
+
+  function syncGlossaryCatTabUI() {
+    document.querySelectorAll("#glossary-cat-tabs button").forEach((btn) => {
+      btn.classList.toggle(
+        "active",
+        (btn.getAttribute("data-glossary-cat") || "ALL") === state.glossaryCatFilter
+      );
+    });
+  }
+
+  function renderAppendixD() {
+    const mount = $("glossary-content");
+    if (!mount) return;
+    const data = state.glossaryData;
+    if (!data || !Array.isArray(data.categories)) {
+      mount.innerHTML = '<div class="doc-loading">正在加载核心术语大白话词典…</div>';
+      return;
+    }
+
+    const q = (state.glossaryQuery || "").trim().toLowerCase();
+    const catFilter = state.glossaryCatFilter || "ALL";
+
+    let totalMatches = 0;
+    const sectionsHtml = [];
+
+    data.categories.forEach((cat) => {
+      if (catFilter !== "ALL" && cat.id !== catFilter) return;
+      const terms = (cat.terms || []).filter((t) => {
+        if (!q) return true;
+        const hay = [
+          t.key,
+          t.term_display,
+          t.full_name,
+          t.category,
+          t.one_liner_zh,
+          t.thresholds_zh,
+          t.example_zh,
+          (t.aliases || []).join(" "),
+        ]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(q);
+      });
+      if (!terms.length) return;
+      totalMatches += terms.length;
+
+      sectionsHtml.push(
+        '<section class="doc-section glossary-cat-section" data-cat-id="' +
+          esc(cat.id) +
+          '">' +
+          '<div class="glossary-cat-head">' +
+          "<h2>" +
+          esc(cat.title) +
+          ' <span class="glossary-cat-count mono">(' +
+          terms.length +
+          ")</span></h2>" +
+          (cat.subtitle
+            ? '<p class="section-intro">' + esc(cat.subtitle) + "</p>"
+            : "") +
+          "</div>" +
+          '<div class="glossary-grid">' +
+          terms
+            .map((t) => {
+              const isHi = state.highlightedTermKey === t.key;
+              const chId = t.related_chapter_id || "";
+              const chTitle = ROUTE_TITLES[chId] || "";
+              return (
+                '<article class="glossary-entry-card' +
+                (isHi ? " highlight-entry" : "") +
+                '" data-glossary-card="' +
+                esc(t.key) +
+                '">' +
+                '<div class="ge-top">' +
+                '<div>' +
+                '<h3 class="ge-term">' +
+                formatInlineTypography(t.term_display) +
+                "</h3>" +
+                (t.full_name
+                  ? '<div class="ge-full">' + esc(t.full_name) + "</div>"
+                  : "") +
+                "</div>" +
+                (chId
+                  ? '<button type="button" class="ge-chapter-btn" data-glossary-jump-chapter="' +
+                    esc(chId) +
+                    '" title="' +
+                    esc(chTitle) +
+                    '">' +
+                    esc(ROUTE_SHORT_BADGES[chId] || chId) +
+                    " →</button>"
+                  : "") +
+                "</div>" +
+                '<p class="ge-one-liner">' +
+                formatInlineTypography(t.one_liner_zh) +
+                "</p>" +
+                '<div class="ge-detail-box">' +
+                '<div class="ge-row"><span class="ge-lbl">怎么读数字与阈值</span><span class="ge-val">' +
+                formatInlineTypography(t.thresholds_zh) +
+                "</span></div>" +
+                '<div class="ge-row"><span class="ge-lbl">真实数字举例</span><span class="ge-val">' +
+                formatInlineTypography(t.example_zh) +
+                "</span></div>" +
+                "</div>" +
+                "</article>"
+              );
+            })
+            .join("") +
+          "</div>" +
+          "</section>"
+      );
+    });
+
+    const cntEl = $("glossary-match-count");
+    if (cntEl) {
+      cntEl.textContent = "匹配 " + totalMatches + " / " + (data.total_count || totalMatches) + " 条术语";
+    }
+
+    if (!sectionsHtml.length) {
+      mount.innerHTML =
+        '<div class="empty-inline">未找到包含「' +
+        esc(state.glossaryQuery) +
+        "」的术语，请尝试搜索 VIX、OAS、EMA200、ATR、CapEx 或清空关键词。</div>";
+    } else {
+      mount.innerHTML = sectionsHtml.join("");
+    }
+  }
+
   // ==================== Event Wiring ====================
   function wireEvents() {
     document.querySelectorAll(".sidebar-link").forEach((btn) => {
@@ -4562,10 +5017,127 @@
       $("sidebar-backdrop").addEventListener("click", closeMobileDrawer);
     }
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeMobileDrawer();
+      if (e.key === "Escape") {
+        closeMobileDrawer();
+        closeGlossaryPopover();
+      }
     });
-    window.addEventListener("scroll", updateReadingProgress, { passive: true });
-    window.addEventListener("resize", updateReadingProgress, { passive: true });
+    window.addEventListener("scroll", () => {
+      updateReadingProgress();
+      if (glossaryActiveKey && glossaryAnchorEl && !glossaryPinned) {
+        closeGlossaryPopover();
+      } else if (glossaryActiveKey && glossaryAnchorEl && glossaryPinned) {
+        positionGlossaryPopover(glossaryAnchorEl);
+      }
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      updateReadingProgress();
+      if (glossaryActiveKey && glossaryAnchorEl) {
+        positionGlossaryPopover(glossaryAnchorEl);
+      }
+    }, { passive: true });
+
+    // Delegated inline glossary tooltip hover (desktop) + tap/click (desktop & mobile)
+    document.addEventListener("mouseover", (e) => {
+      const termBtn = e.target && e.target.closest ? e.target.closest(".glossary-term") : null;
+      if (termBtn) {
+        const key = termBtn.getAttribute("data-glossary-key");
+        if (key && !glossaryPinned) {
+          openGlossaryPopover(key, termBtn, false);
+        }
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest("#glossary-popover")) {
+        clearGlossaryHideTimer();
+      }
+    });
+
+    document.addEventListener("mouseout", (e) => {
+      const fromTerm = e.target && e.target.closest ? e.target.closest(".glossary-term") : null;
+      const fromPop = e.target && e.target.closest ? e.target.closest("#glossary-popover") : null;
+      if ((fromTerm || fromPop) && !glossaryPinned) {
+        const toEl = e.relatedTarget;
+        if (toEl && toEl.closest && (toEl.closest("#glossary-popover") || toEl.closest(".glossary-term"))) {
+          return;
+        }
+        clearGlossaryHideTimer();
+        glossaryHideTimer = setTimeout(() => {
+          if (!glossaryPinned) closeGlossaryPopover();
+        }, 180);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!target || !target.closest) return;
+
+      const closeBtn = target.closest("[data-gp-close]");
+      if (closeBtn) {
+        closeGlossaryPopover();
+        return;
+      }
+
+      const gpChap = target.closest("[data-gp-chapter]");
+      if (gpChap) {
+        const ch = gpChap.getAttribute("data-gp-chapter");
+        closeGlossaryPopover();
+        if (ch) navigateTo(ch);
+        return;
+      }
+
+      const gpDict = target.closest("[data-gp-dict]");
+      if (gpDict) {
+        const tk = gpDict.getAttribute("data-gp-dict");
+        closeGlossaryPopover();
+        navigateTo("appendix-d", { termKey: tk });
+        return;
+      }
+
+      const termBtn = target.closest(".glossary-term");
+      if (termBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = termBtn.getAttribute("data-glossary-key");
+        if (!key) return;
+        if (glossaryPinned && glossaryActiveKey === key && glossaryAnchorEl === termBtn) {
+          closeGlossaryPopover();
+        } else {
+          openGlossaryPopover(key, termBtn, true);
+        }
+        return;
+      }
+
+      if (!target.closest("#glossary-popover")) {
+        closeGlossaryPopover();
+      }
+    });
+
+    // Appendix D category tabs, search & chapter jump links
+    document.querySelectorAll("#glossary-cat-tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.glossaryCatFilter = btn.getAttribute("data-glossary-cat") || "ALL";
+        state.highlightedTermKey = null;
+        syncGlossaryCatTabUI();
+        renderAppendixD();
+      });
+    });
+
+    if ($("glossary-search")) {
+      $("glossary-search").addEventListener("input", (e) => {
+        state.glossaryQuery = e.target.value || "";
+        state.highlightedTermKey = null;
+        renderAppendixD();
+      });
+    }
+
+    if ($("glossary-content")) {
+      $("glossary-content").addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("[data-glossary-jump-chapter]") : null;
+        if (!btn) return;
+        const ch = btn.getAttribute("data-glossary-jump-chapter");
+        if (ch) navigateTo(ch);
+      });
+    }
 
     $("brand-home-link").addEventListener("click", (e) => {
       e.preventDefault();
@@ -4716,6 +5288,7 @@
       ? initialHash
       : savedRoute || "lesson-1";
     try {
+      await loadGlossary();
       await Promise.all([loadLessons(), loadOverview(true), loadSources()]);
       const resolvedRoute = ROUTE_ORDER.includes(initialRoute)
         ? initialRoute
