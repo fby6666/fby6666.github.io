@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jackal 量化方法论整理与跨市场信号研习站</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E293B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FAF9F5' font-family='ui-monospace,Menlo,monospace' font-size='16' font-weight='700'%3EJ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./vendor/lightweight-charts.standalone.production.js"></script>
+  <meta name="toolbox-mode" content="static" />
+</head>
+<body>
+  <div class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-bar" id="reading-progress-bar"></div>
+  </div>
+
+  <header class="doc-header">
+    <div class="doc-header-inner">
+      <div class="doc-header-left">
+        <button type="button" class="mobile-toc-btn" id="mobile-toc-btn" aria-expanded="false" aria-controls="doc-sidebar">
+          <span class="mobile-toc-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="mobile-toc-label">目录 · 第01章</span>
+        </button>
+        <a href="#lesson-1" class="doc-brand" id="brand-home-link">
+          <span class="doc-brand-title">Jackal 量化方法论整理与跨市场信号研习站</span>
+          <span class="doc-brand-tag">美股 &amp; Crypto</span>
+        </a>
+      </div>
+      <div class="doc-header-meta" id="header-data-status">
+        <span class="meta-dot" id="data-status-dot" aria-hidden="true"></span>
+        <span id="data-status-text">基于 @Jackal_quant 185 篇真实原帖 (9.6万字) 验真提炼 · 真实日线行情加载中…</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="doc-notice" id="global-notice" role="status" aria-live="polite"></div>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="doc-shell">
+    <!-- Left Sticky Book Table of Contents (264px; slide-over drawer <= 920px) -->
+    <aside class="doc-sidebar" id="doc-sidebar" aria-label="全站目录">
+      <div class="sidebar-drawer-head">
+        <span class="sidebar-drawer-title">全站目录</span>
+        <button type="button" class="sidebar-drawer-close" id="mobile-toc-close" aria-label="关闭目录">关闭</button>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-parts" id="sidebar-parts-container">
+          <div class="sidebar-group">
+            <div class="sidebar-group-title">第一编：有效量化信号与交易体系</div>
+            <ul class="sidebar-list">
+              <li><button type="button" class="sidebar-link active" data-route="lesson-1"><span class="sb-pill">01</span><span class="sb-text">宏观流动性与波动率状态</span></button></li>
+              <li><button type="button" class="sidebar-link" data-route="lesson-2"><span class="sb-pill">02</span><span class="sb-text">大跌期抗跌龙头与破位剔除</span></button></li>
+              <li><button type="button" class="sidebar-link" data-route="lesson-3"><span class="sb-pill">03</span><span class="sb-text">趋势结构、均线与市场宽度</span></button></li>
+              <li><button type="button" class="sidebar-link" data-route="lesson-4"><span class="sb-pill">04</span><span class="sb-text">基本面估值锚与产业预期差</span></button></li>
+              <li><button type="button" class="sidebar-link" data-route="lesson-5"><span class="sb-pill">05</span><span class="sb-text">右侧反转确认与 3-4-3 仓位</span></button></li>
+            </ul>
+          </div>
+
+          <div class="sidebar-group">
+            <div class="sidebar-group-title">第二编：误判复盘与犯错避坑经验</div>
+            <ul class="sidebar-list">
+              <li><button type="button" class="sidebar-link" data-route="lesson-6"><span class="sb-pill">06</span><span class="sb-text">历史误判与信号失效复盘</span></button></li>
+              <li><button type="button" class="sidebar-link" data-route="lesson-7"><span class="sb-pill">07</span><span class="sb-text">实战亏损死法与避坑总表</span></button></li>
+            </ul>
+          </div>
+
+          <div class="sidebar-group">
+            <div class="sidebar-group-title">第三编：程序化盯盘 SOP</div>
+            <ul class="sidebar-list">
+              <li><button type="button" class="sidebar-link" data-route="lesson-8"><span class="sb-pill">08</span><span class="sb-text">每日 5 分钟程序化盯盘 SOP</span></button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <div class="sidebar-group-title">实盘对照与全量档案</div>
+          <ul class="sidebar-list" id="sidebar-appendix-list">
+            <li><button type="button" class="sidebar-link" data-route="appendix-a"><span class="sb-pill sb-pill-app">A</span><span class="sb-text">今日真实行情信号扫描表</span></button></li>
+            <li><button type="button" class="sidebar-link" data-route="appendix-b"><span class="sb-pill sb-pill-app">B</span><span class="sb-text">仓位与纪律试算练习</span></button></li>
+            <li><button type="button" class="sidebar-link" data-route="appendix-c"><span class="sb-pill sb-pill-app">C</span><span class="sb-text">全量 185 条原帖验真账本</span></button></li>
+          </ul>
+        </div>
+
+        <div class="sidebar-footnote" id="sidebar-footnote">
+          全站案例均对照真实已收盘日线数据与 @Jackal_quant 185 篇原帖严格零未来函数验真；仅作方法论研习与仓位推演，不连接任何实盘交易。
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Centered Reading Column (820px - 860px) -->
+    <main class="doc-main">
+      <!-- Chapters 01 ~ 08 -->
+      <article class="doc-page active" id="view-lesson">
+        <div class="doc-loading">正在加载教程章节与真实案例行情…</div>
+      </article>
+
+      <!-- Appendix A: Programmatic Signal Monitor & Reference Table -->
+      <article class="doc-page" id="view-appendix-a">
+        <div class="doc-kicker">实盘对照与全量档案 · 附录 A</div>
+        <h1 class="doc-h1">今日真实行情信号扫描表</h1>
+        <p class="doc-lead">
+          将前八章提炼的波动率状态、抗跌韧性（α<sub>down</sub>）、右侧反转四重门控与拥挤防错护栏直接运行在最新已收盘真实日线上，自动归类交易观察优先级，辅助每日盘后复盘判断。
+        </p>
+
+        <div class="appendix-toolbar">
+          <div class="text-tabs" id="market-filter-bar" role="group" aria-label="市场筛选">
+            <button type="button" data-market="ALL" class="active">全部标的</button>
+            <button type="button" data-market="US_EQUITY">美股 US Equities</button>
+            <button type="button" data-market="CRYPTO">加密货币 Crypto</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="inline-select">
+              <span class="sr-only">排序</span>
+              <select id="signals-sort">
+                <option value="confidence">按综合评分排序</option>
+                <option value="resilience">按抗跌超额排序</option>
+                <option value="change">按日涨跌幅排序</option>
+              </select>
+            </label>
+            <button type="button" class="btn-outline" id="btn-refresh-quotes">刷新最新行情</button>
+          </div>
+        </div>
+
+        <p class="macro-inline-note" id="macro-inline-note">正在读取当日宏观与跨市场宽度读数…</p>
+
+        <section class="doc-section">
+          <h2>程序化监控扫描结论</h2>
+          <p class="section-intro" id="monitor-scan-intro">
+            系统依据最新闭盘行情，将观察池标的分为三类决策状态；点击任意标的条目可跳转查看下方的真实日线图与指标明细。
+          </p>
+          <div class="bucket-stack" id="monitor-buckets-stack"></div>
+        </section>
+
+        <section class="doc-section">
+          <h2>表 A-1 · 全部监测标的闭盘信号对照表</h2>
+          <p class="section-intro">点击表格任意一行，下方「图 A-1」将切换为该标的的真实日线走势、均线结构与信号拆解。</p>
+          <div class="table-wrap">
+            <table class="doc-table" id="signals-table">
+              <thead>
+                <tr>
+                  <th>代码</th>
+                  <th>名称</th>
+                  <th class="num">收盘价 / 日期</th>
+                  <th class="num">日涨跌</th>
+                  <th>反转状态</th>
+                  <th class="num">抗跌 α<sub>down</sub></th>
+                  <th class="num">评分</th>
+                  <th>建议动作</th>
+                </tr>
+              </thead>
+              <tbody id="signals-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-section" id="asset-detail-section">
+          <div class="detail-top-row">
+            <div>
+              <h2 class="detail-heading" id="detail-heading">图 A-1 · 标的真实日线与指标拆解</h2>
+              <div class="detail-subline" id="detail-subline">—</div>
+            </div>
+            <div class="detail-text-links">
+              <button type="button" class="text-link-btn" id="btn-detail-to-lesson">阅读对应教程章节 →</button>
+              <button type="button" class="text-link-btn" id="btn-detail-to-tactics">带入附录 B 试算仓位 →</button>
+            </div>
+          </div>
+
+          <figure class="doc-figure">
+            <div class="figure-bar">
+              <span class="figure-title" id="detail-figure-title">日线走势与均线结构</span>
+              <div class="overlay-toggles" id="overlay-toggles">
+                <button type="button" data-ov="ema20" class="active"><span class="sw sw-ema20"></span>EMA20</button>
+                <button type="button" data-ov="sma50" class="active"><span class="sw sw-sma50"></span>SMA50</button>
+                <button type="button" data-ov="sma200" class="active"><span class="sw sw-sma200"></span>SMA200</button>
+                <button type="button" data-ov="stop_atr" class="active"><span class="sw sw-stop"></span>ATR止损</button>
+                <button type="button" data-ov="chandelier" class="active"><span class="sw sw-chand"></span>Chandelier</button>
+              </div>
+            </div>
+            <div id="signal-kline-chart" class="chart-box-main"></div>
+            <div class="rs-bar">
+              <span>相对强弱曲线 RS（<span id="detail-rs-bench">vs QQQ</span>，起点=100）</span>
+              <span class="mono muted-text" id="detail-metrics-strip">—</span>
+            </div>
+            <div id="signal-rs-chart" class="chart-box-rs"></div>
+            <figcaption class="figure-caption" id="detail-figure-caption">
+              日线收盘数据已剔除未收盘当日柱线，确保所有均线、ATR 止损轨与相对强弱读数严格无未来函数。
+            </figcaption>
+          </figure>
+
+          <div class="readout-block">
+            <h3>右侧反转四重门控检查</h3>
+            <div class="gates-inline" id="detail-gates-body"></div>
+          </div>
+
+          <div class="readout-block">
+            <h3>信号分项构成与读数解释</h3>
+            <div class="table-wrap">
+              <table class="doc-table compact">
+                <thead>
+                  <tr>
+                    <th>维度</th>
+                    <th class="num">得分</th>
+                    <th>盘面依据</th>
+                  </tr>
+                </thead>
+                <tbody id="detail-breakdown-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="readout-block">
+            <h3>白话盘面总结与失效边界</h3>
+            <div class="notes-prose" id="detail-learning-body"></div>
+          </div>
+        </section>
+
+        <nav class="chapter-footer" aria-label="章节导航">
+          <button type="button" class="chapter-nav-btn" id="appendix-a-prev-btn" data-nav-target="lesson-8">
+            <span class="cn-dir">上一章</span>
+            <span class="cn-title" id="appendix-a-prev-title">← 第08章 · 每日 5 分钟程序化盯盘 SOP</span>
+          </button>
+          <button type="button" class="chapter-nav-btn align-right" data-nav-target="appendix-b">
+            <span class="cn-dir">下一章</span>
+            <span class="cn-title">附录 B · 仓位与纪律试算练习 →</span>
+          </button>
+        </nav>
+      </article>
+
+      <!-- Appendix B: Position Sizing & Discipline Worksheet -->
+      <article class="doc-page" id="view-appendix-b">
+        <div class="doc-kicker">实盘对照与全量档案 · 附录 B</div>
+        <h1 class="doc-h1">仓位与纪律试算练习</h1>
+        <p class="doc-lead">
+          对应第 05 章与第 07 章的实战练习：任选监测池中的真实标的（自动带入最新真实收盘价、ATR14 与反转状态）或手动输入价格，演练以损定仓、3-4-3 分批计划与反逆势补仓拦截规则。
+        </p>
+
+        <section class="exercise-box">
+          <div class="exercise-head">
+            <span class="exercise-label">动手推演 · 交易参数与风险预算输入</span>
+            <span class="mono muted-text" id="tactics-asset-hint">—</span>
+          </div>
+          <form id="tactics-form" class="exercise-form">
+            <div class="form-row">
+              <label for="tactics-symbol">标的（自动带入真实收盘价、ATR14 与反转门控状态）</label>
+              <select id="tactics-symbol"></select>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="tactics-equity">账户净值 ($)</label>
+                <input id="tactics-equity" type="number" min="1000" step="1000" value="100000" required />
+              </div>
+              <div class="form-row">
+                <label for="tactics-drawdown">当前账户回撤 (%)</label>
+                <input id="tactics-drawdown" type="number" min="0" max="50" step="0.1" value="1.2" required />
+              </div>
+            </div>
+
+            <div class="preset-inline" id="dd-presets">
+              <span class="muted-text">回撤档位试算：</span>
+              <button type="button" data-dd="1.2" class="active">正常 1.2%</button>
+              <button type="button" data-dd="5.5">一级减速 5.5%</button>
+              <button type="button" data-dd="8.8">二级防守 8.8%</button>
+              <button type="button" data-dd="12.0">熔断冷静 12.0%</button>
+            </div>
+
+            <div class="form-row">
+              <label for="tactics-action">计划操作类型</label>
+              <select id="tactics-action">
+                <option value="NEW_PROBE_T1">首次试错 T1（30% 探路仓）</option>
+                <option value="ADD_PROFIT_T2">浮盈确认加仓 T2（+40%，需 ≥ +1.0 ATR 利润垫）</option>
+                <option value="ADD_PULLBACK_T3">缩量回踩加仓 T3（+30%，趋势满配）</option>
+                <option value="AVERAGE_DOWN_LOSS">浮亏摊平补仓（触发逆势补仓纪律审查）</option>
+              </select>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="tactics-entry">计划入场价 ($)</label>
+                <input id="tactics-entry" type="number" min="0.0001" step="any" value="100" required />
+              </div>
+              <div class="form-row">
+                <label for="tactics-stop">结构止损价 ($)</label>
+                <input id="tactics-stop" type="number" min="0.0001" step="any" value="94" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="tactics-atr">参考 ATR14 ($)</label>
+                <input id="tactics-atr" type="number" min="0.0001" step="any" value="3.5" required />
+              </div>
+              <div class="form-row">
+                <label for="tactics-leverage">使用杠杆 (x)</label>
+                <input id="tactics-leverage" type="number" min="1" max="10" step="0.1" value="1.0" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row" id="wrap-tactics-pnl">
+                <label for="tactics-pnl-atr">当前持仓浮盈 / 浮亏（ATR 倍数）</label>
+                <input id="tactics-pnl-atr" type="number" min="-10" max="20" step="0.1" value="0.0" />
+              </div>
+              <div class="form-row">
+                <label for="tactics-rev-state">当前反转门控状态</label>
+                <select id="tactics-rev-state">
+                  <option value="UPTREND_ACTIVE">主升顺势 (UPTREND_ACTIVE)</option>
+                  <option value="REVERSAL_CONFIRMED">右侧反转确认 (REVERSAL_CONFIRMED)</option>
+                  <option value="CHOP_NEUTRAL">震荡中性 (CHOP_NEUTRAL)</option>
+                  <option value="DOWNTREND_LOCKED">空头锁定 · 未反转 (DOWNTREND_LOCKED)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-solid">生成仓位与止盈计划</button>
+              <button type="button" class="btn-danger-outline" id="btn-demo-block">演练：尝试在空头锁定标的浮亏补仓</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="doc-section" id="tactics-result-section">
+          <h2>试算输出与风控审查结论</h2>
+          <div id="tactics-result-body">
+            <div class="doc-loading">正在计算默认标的仓位计划…</div>
+          </div>
+        </section>
+
+        <nav class="chapter-footer" aria-label="章节导航">
+          <button type="button" class="chapter-nav-btn" data-nav-target="appendix-a">
+            <span class="cn-dir">上一章</span>
+            <span class="cn-title">← 附录 A · 今日真实行情信号扫描表</span>
+          </button>
+          <button type="button" class="chapter-nav-btn align-right" data-nav-target="appendix-c">
+            <span class="cn-dir">下一章</span>
+            <span class="cn-title">附录 C · 全量 185 条原帖验真账本 →</span>
+          </button>
+        </nav>
+      </article>
+
+      <!-- Appendix C: Full 185-Post Audited Truth & Provenance Ledger -->
+      <article class="doc-page" id="view-appendix-c">
+        <div class="doc-kicker">实盘对照与全量档案 · 附录 C</div>
+        <h1 class="doc-h1">全量 185 条原帖语录与事后验真账本</h1>
+        <p class="doc-lead">
+          完整收录 @Jackal_quant 公开时间线 185 篇真实原帖（约 9.6 万字），每一条均以发帖日已收盘真实日线为基准计算严格无未来函数的事后 5 日 / 20 日涨跌幅，透明区分「验证有效」「走势背离·失效复盘」「犯错避坑经验」与「团队工程化参数假设」。
+        </p>
+
+        <!-- Summary Metrics Bar from full_history_stats -->
+        <div class="ledger-stats-bar" id="sources-stats-bar">
+          <div class="ledger-stat">
+            <div class="k">总收录原帖</div>
+            <div class="v mono" id="stat-total-posts">—</div>
+            <div class="sub" id="stat-total-chars">加载统计中…</div>
+          </div>
+          <div class="ledger-stat">
+            <div class="k">深度长文</div>
+            <div class="v mono" id="stat-long-essays">—</div>
+            <div class="sub">长篇复盘与框架拆解</div>
+          </div>
+          <div class="ledger-stat">
+            <div class="k">时间跨度</div>
+            <div class="v mono" id="stat-date-range">—</div>
+            <div class="sub">闭盘零未来函数对齐</div>
+          </div>
+          <div class="ledger-stat">
+            <div class="k">验真分类统计</div>
+            <div class="v mono" id="stat-audit-split">—</div>
+            <div class="sub" id="stat-audit-split-sub">有效 / 偏差复盘 / 犯错教训</div>
+          </div>
+        </div>
+
+        <!-- Editorial Filter Tabs + Search -->
+        <div class="ledger-toolbar">
+          <div class="text-tabs ledger-tabs" id="sources-filter-tabs" role="tablist" aria-label="原帖验真筛选">
+            <button type="button" data-src-filter="ALL" class="active">全部原帖 (<span id="tab-cnt-all">0</span>)</button>
+            <button type="button" data-src-filter="VALIDATED">验证有效信号 (<span id="tab-cnt-validated">0</span>)</button>
+            <button type="button" data-src-filter="DIVERGED">误判与信号失效复盘 (<span id="tab-cnt-diverged">0</span>)</button>
+            <button type="button" data-src-filter="MISTAKE">犯错与风控教训 (<span id="tab-cnt-mistake">0</span>)</button>
+            <button type="button" data-src-filter="LONG_ESSAY">500字以上深度长文 (<span id="tab-cnt-long">0</span>)</button>
+            <button type="button" data-src-filter="ENGINEERED">工程化参数说明 (<span id="tab-cnt-engineered">0</span>)</button>
+          </div>
+          <div class="ledger-search-row">
+            <input type="search" id="sources-search" class="doc-search ledger-search" placeholder="搜索标的、日期、关键词或原帖内容（如 NVDA、AVGO、VIX、补仓、2025-11）…" />
+            <span class="mono muted-text ledger-match-count" id="sources-match-count">—</span>
+          </div>
+        </div>
+
+        <div id="sources-content">
+          <div class="doc-loading">正在加载 185 条原帖验真账本与行情核验表…</div>
+        </div>
+
+        <nav class="chapter-footer" aria-label="章节导航">
+          <button type="button" class="chapter-nav-btn" data-nav-target="appendix-b">
+            <span class="cn-dir">上一章</span>
+            <span class="cn-title">← 附录 B · 仓位与纪律试算练习</span>
+          </button>
+          <button type="button" class="chapter-nav-btn align-right" data-nav-target="lesson-1">
+            <span class="cn-dir">返回开头</span>
+            <span class="cn-title">第01章 · 宏观流动性与波动率状态 →</span>
+          </button>
+        </nav>
+      </article>
+    </main>
+  </div>
+
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span id="footer-status">Jackal 量化方法论整理与跨市场信号研习站</span>
+      <span>严格闭盘零未来函数 · 仅作研究与教学使用，不构成投资建议</span>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
