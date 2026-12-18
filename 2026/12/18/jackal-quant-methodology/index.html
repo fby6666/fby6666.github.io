@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="基于 @Jackal_quant 185 篇真实 X 原帖（9.6 万字）与 36 个美股及 Crypto 标的零未来函数闭盘回测整理，含 65.5% 方向胜率验真、8 章交互式 K 线教程与 3 大实盘对照附录。">
+  <meta name="description" content="基于 @Jackal_quant 185 篇真实 X 原帖（9.6 万字）与 36 个美股及 Crypto 标的零未来函数闭盘回测整理，含 63.2% 方向胜率验真、8 章交互式 K 线教程与 4 大实盘对照附录（含 28 条核心术语大白话词典）。">
   <title>Jackal 量化方法论整理与 185 篇原帖行情验真（美股 &amp; Crypto 互动教程） · Boyu</title>
   <link rel="canonical" href="https://fby6666.github.io/2026/12/18/jackal-quant-methodology/">
   <link rel="icon" href="/img/avatar.png">
@@ -73,15 +73,15 @@
   
   
     <nav class="article-toc" aria-label="文章目录">
-      <details open><summary>目录</summary><ol class="contents"><li class="contents-item contents-level-2"><a class="contents-link" href="#%E9%A1%B9%E7%9B%AE%E6%A6%82%E8%A7%88%E4%B8%8E%E9%AA%8C%E7%9C%9F%E7%BB%93%E8%AE%BA"><span class="contents-number">1.</span> <span class="contents-text">项目概览与验真结论</span></a></li><li class="contents-item contents-level-2"><a class="contents-link" href="#8-%E7%AB%A0%E4%BA%92%E5%8A%A8%E6%95%99%E7%A8%8B%E4%B8%8E-3-%E5%A4%A7%E9%99%84%E5%BD%95%E7%9B%B4%E8%BE%BE%E7%9B%AE%E5%BD%95"><span class="contents-number">2.</span> <span class="contents-text">8 章互动教程与 3 大附录直达目录</span></a><ol class="contents-child"><li class="contents-item contents-level-3"><a class="contents-link" href="#%E7%AC%AC%E4%B8%80%E7%BC%96%EF%BC%9A%E6%9C%89%E6%95%88%E9%87%8F%E5%8C%96%E4%BF%A1%E5%8F%B7%E4%B8%8E%E4%BA%A4%E6%98%93%E4%BD%93%E7%B3%BB"><span class="contents-number">2.1.</span> <span class="contents-text">第一编：有效量化信号与交易体系</span></a></li><li class="contents-item contents-level-3"><a class="contents-link" href="#%E7%AC%AC%E4%BA%8C%E7%BC%96%EF%BC%9A%E8%AF%AF%E5%88%A4%E5%A4%8D%E7%9B%98%E4%B8%8E%E7%8A%AF%E9%94%99%E9%81%BF%E5%9D%91%E7%BB%8F%E9%AA%8C"><span class="contents-number">2.2.</span> <span class="contents-text">第二编：误判复盘与犯错避坑经验</span></a></li><li class="contents-item contents-level-3"><a class="contents-link" href="#%E7%AC%AC%E4%B8%89%E7%BC%96%EF%BC%9A%E7%A8%8B%E5%BA%8F%E5%8C%96%E7%9B%AF%E7%9B%98-SOP"><span class="contents-number">2.3.</span> <span class="contents-text">第三编：程序化盯盘 SOP</span></a></li><li class="contents-item contents-level-3"><a class="contents-link" href="#%E5%AE%9E%E7%9B%98%E5%AF%B9%E7%85%A7%E4%B8%8E%E5%85%A8%E9%87%8F%E6%A1%A3%E6%A1%88%EF%BC%88%E4%B8%89%E5%A4%A7%E9%99%84%E5%BD%95%EF%BC%89"><span class="contents-number">2.4.</span> <span class="contents-text">实盘对照与全量档案（三大附录）</span></a></li></ol></li><li class="contents-item contents-level-2"><a class="contents-link" href="#%E5%9B%9B%E5%A4%A7%E7%BB%8F%E8%A1%8C%E6%83%85%E9%AA%8C%E8%AF%81%E7%9A%84%E9%AB%98%E8%83%9C%E7%8E%87%E6%A0%B8%E5%BF%83%E4%BF%A1%E5%8F%B7%E8%A7%84%E5%88%99"><span class="contents-number">3.</span> <span class="contents-text">四大经行情验证的高胜率核心信号规则</span></a></li><li class="contents-item contents-level-2"><a class="contents-link" href="#%E5%9B%9B%E5%A4%A7%E9%AB%98%E9%A2%91%E5%A4%B1%E6%95%88%E4%B8%8E%E5%AE%9E%E6%88%98%E7%8A%AF%E9%94%99%E5%A4%8D%E7%9B%98%E6%95%99%E8%AE%AD"><span class="contents-number">4.</span> <span class="contents-text">四大高频失效与实战犯错复盘教训</span></a></li><li class="contents-item contents-level-2"><a class="contents-link" href="#%E6%95%B0%E6%8D%AE%E5%8F%A3%E5%BE%84%E4%B8%8E%E9%80%8F%E6%98%8E%E5%A3%B0%E6%98%8E"><span class="contents-number">5.</span> <span class="contents-text">数据口径与透明声明</span></a></li></ol></details>
+      <details open><summary>目录</summary><ol class="contents"><li class="contents-item contents-level-2"><a class="contents-link" href="#%E9%A1%B9%E7%9B%AE%E6%A6%82%E8%A7%88%E4%B8%8E%E9%AA%8C%E7%9C%9F%E7%BB%93%E8%AE%BA"><span class="contents-number">1.</span> <span class="contents-text">项目概览与验真结论</span></a></li><li class="contents-item contents-level-2"><a class="contents-link" href="#8-%E7%AB%A0%E4%BA%92%E5%8A%A8%E6%95%99%E7%A8%8B%E4%B8%8E-4-%E5%A4%A7%E9%99%84%E5%BD%95%E7%9B%B4%E8%BE%BE%E7%9B%AE%E5%BD%95"><span class="contents-number">2.</span> <span class="contents-text">8 章互动教程与 4 大附录直达目录</span></a><ol class="contents-child"><li class="contents-item contents-level-3"><a class="contents-link" href="#%E7%AC%AC%E4%B8%80%E7%BC%96%EF%BC%9A%E6%9C%89%E6%95%88%E9%87%8F%E5%8C%96%E4%BF%A1%E5%8F%B7%E4%B8%8E%E4%BA%A4%E6%98%93%E4%BD%93%E7%B3%BB"><span class="contents-number">2.1.</span> <span class="contents-text">第一编：有效量化信号与交易体系</span></a></li><li class="contents-item contents-level-3"><a class="contents-link" href="#%E7%AC%AC%E4%BA%8C%E7%BC%96%EF%BC%9A%E8%AF%AF%E5%88%A4%E5%A4%8D%E7%9B%98%E4%B8%8E%E7%8A%AF%E9%94%99%E9%81%BF%E5%9D%91%E7%BB%8F%E9%AA%8C"><span class="contents-number">2.2.</span> <span class="contents-text">第二编：误判复盘与犯错避坑经验</span></a></li><li class="contents-item contents-level-3"><a class="contents-link" href="#%E7%AC%AC%E4%B8%89%E7%BC%96%EF%BC%9A%E7%A8%8B%E5%BA%8F%E5%8C%96%E7%9B%AF%E7%9B%98-SOP"><span class="contents-number">2.3.</span> <span class="contents-text">第三编：程序化盯盘 SOP</span></a></li><li class="contents-item contents-level-3"><a class="contents-link" href="#%E5%AE%9E%E7%9B%98%E5%AF%B9%E7%85%A7%E4%B8%8E%E5%85%A8%E9%87%8F%E6%A1%A3%E6%A1%88%EF%BC%88%E5%9B%9B%E5%A4%A7%E9%99%84%E5%BD%95%EF%BC%89"><span class="contents-number">2.4.</span> <span class="contents-text">实盘对照与全量档案（四大附录）</span></a></li></ol></li><li class="contents-item contents-level-2"><a class="contents-link" href="#%E5%9B%9B%E5%A4%A7%E7%BB%8F%E8%A1%8C%E6%83%85%E9%AA%8C%E8%AF%81%E7%9A%84%E9%AB%98%E8%83%9C%E7%8E%87%E6%A0%B8%E5%BF%83%E4%BF%A1%E5%8F%B7%E8%A7%84%E5%88%99"><span class="contents-number">3.</span> <span class="contents-text">四大经行情验证的高胜率核心信号规则</span></a></li><li class="contents-item contents-level-2"><a class="contents-link" href="#%E5%9B%9B%E5%A4%A7%E9%AB%98%E9%A2%91%E5%A4%B1%E6%95%88%E4%B8%8E%E5%AE%9E%E6%88%98%E7%8A%AF%E9%94%99%E5%A4%8D%E7%9B%98%E6%95%99%E8%AE%AD"><span class="contents-number">4.</span> <span class="contents-text">四大高频失效与实战犯错复盘教训</span></a></li><li class="contents-item contents-level-2"><a class="contents-link" href="#%E6%95%B0%E6%8D%AE%E5%8F%A3%E5%BE%84%E4%B8%8E%E9%80%8F%E6%98%8E%E5%A3%B0%E6%98%8E"><span class="contents-number">5.</span> <span class="contents-text">数据口径与透明声明</span></a></li></ol></details>
     </nav>
   
-  <div class="reading-body"><p>绝大多数交易方法论笔记容易陷入“事后诸葛亮”与“只晒盈利不复盘亏损”的幸存者偏差。为了把实战交易框架真正拆解成可检验、可复现的量化规则，我们系统整理了 <strong><code>@Jackal_quant</code></strong> 公开时间线自 <code>2025-10-28</code> 至 <code>2026-12-17</code> 的全部 <strong>185 篇真实 X 原帖（约 9.6 万字，含 57 篇深度长文）</strong>，并对覆盖的 <strong>36 个真实美股 &amp; Crypto 标的</strong>做严格零未来函数（美东 16:00 已收盘日线因果对齐）的 5 日与 20 日事后行情验真，最终搭建了一套 <strong>8 章交互式 K 线教程 + 3 大实盘对照附录</strong> 的静态研习站。</p>
+  <div class="reading-body"><p>绝大多数交易方法论笔记容易陷入“事后诸葛亮”与“只晒盈利不复盘亏损”的幸存者偏差。为了把实战交易框架真正拆解成可检验、可复现的量化规则，我们系统整理了 <strong><code>@Jackal_quant</code></strong> 公开时间线自 <code>2025-10-28</code> 至 <code>2026-12-17</code> 的全部 <strong>185 篇真实 X 原帖（约 9.6 万字，含 57 篇深度长文）</strong>，并对覆盖的 <strong>36 个真实美股 &amp; Crypto 标的</strong>做严格零未来函数（美东 16:00 已收盘日线因果对齐）的 5 日与 20 日事后行情验真，最终搭建了一套 <strong>8 章交互式 K 线教程 + 4 大实盘对照附录</strong> 的静态研习站。</p>
 
 <section class="tutorial-cta-card" aria-label="交互式 K 线教程站入口">
   <p class="tutorial-cta-kicker">交互式 K 线研习站 · 美股 &amp; Crypto</p>
   <p class="tutorial-cta-title">Jackal 量化方法论整理与跨市场信号研习站</p>
-  <p class="tutorial-cta-desc">内置真实已收盘日线 K 线图、均线与 ATR 止损轨叠加、相对强弱（RS）曲线、3-4-3 仓位试算拦截器，以及 185 篇原帖全文可检索验真账本。</p>
+  <p class="tutorial-cta-desc">内置真实已收盘日线 K 线图、均线与 ATR 止损轨叠加、相对强弱（RS）曲线、3-4-3 仓位试算拦截器、28 条核心术语大白话词典与浮层解释，以及 185 篇原帖全文可检索验真账本。</p>
   <div class="tutorial-cta-metrics">
     <div class="tutorial-cta-metric">
       <strong>185 篇 / 9.6 万字</strong>
@@ -92,29 +92,30 @@
       <span>美股 &amp; Crypto 零未来函数回测</span>
     </div>
     <div class="tutorial-cta-metric">
-      <strong>65.5%（38 / 58）</strong>
+      <strong>63.2%（36 / 57）</strong>
       <span>可量化方向判断真实胜率</span>
     </div>
     <div class="tutorial-cta-metric">
-      <strong>8 章 + 3 大附录</strong>
-      <span>含 20 次失效与 19 篇犯错复盘</span>
+      <strong>8 章 + 4 大附录</strong>
+      <span>含 21 次失效与 19 篇犯错复盘</span>
     </div>
   </div>
   <div class="tutorial-cta-actions">
     <a class="tutorial-cta-btn" href="/jackal-quant/">打开完整 8 章交互式 K 线教程站 →</a>
     <a class="tutorial-cta-sublink" href="/jackal-quant/#appendix-a">今日行情信号扫描表</a>
     <a class="tutorial-cta-sublink" href="/jackal-quant/#appendix-c">185 篇原帖验真账本</a>
+    <a class="tutorial-cta-sublink" href="/jackal-quant/#appendix-d">28 条核心术语大白话词典</a>
   </div>
 </section>
 
-<h2 id="项目概览与验真结论"><a href="#项目概览与验真结论" class="headerlink" title="项目概览与验真结论"></a>项目概览与验真结论</h2><p>我们对 185 篇真实原帖按发帖当日美东 16:00 收盘价建立零未来函数因果基准，剔除未收盘当日柱线，逐条核算发帖后 5 个交易日与 20 个交易日的真实涨跌幅，得到以下客观分布：</p>
+<h2 id="项目概览与验真结论"><a href="#项目概览与验真结论" class="headerlink" title="项目概览与验真结论"></a>项目概览与验真结论</h2><p>我们对 185 篇真实原帖按发帖当日美东 16:00 收盘价建立零未来函数因果基准，剔除未收盘当日柱线，逐条核算发帖后 5 个交易日与 20 个交易日的真实涨跌幅，以及相对发帖日收盘价的 <code>20日内最高冲高 / 最低下探</code> 双向极值，得到以下客观分布：</p>
 <ul>
-<li><strong>可量化方向性判断（58 条）</strong>：其中 <strong>38 条</strong>被后续真实行情验证有效（<strong>方向胜率 65.5%</strong>），同时 <strong>20 条</strong>出现显著走势背离（全部在第六章 K 线图上标出并归因）。</li>
-<li><strong>全量分类透明拆分</strong>：53 篇验证有效信号、20 篇误判与信号失效复盘、19 篇血泪犯错与风控教训、93 篇宏观环境与市场观察笔记。</li>
-<li><strong>三大核心设计原则</strong>：把“有效信号”和“失效边界 / 犯错死法”放在同等权重位置，同时严格区分逐字原话（Tier 1）、复盘整理摘要（Tier 2）与工程化量化参数（Tier 3）。</li>
+<li><strong>可量化方向性判断（57 条）</strong>：其中 <strong>36 条</strong>被后续真实行情验证有效（<strong>方向胜率 63.2%</strong>），同时 <strong>21 条</strong>出现显著走势背离（全部在第六章 K 线图上标出并归因）。</li>
+<li><strong>全量分类透明拆分</strong>：50 篇验证有效信号、21 篇误判与信号失效复盘、19 篇血泪犯错与风控教训、95 篇宏观环境与市场观察笔记。</li>
+<li><strong>三大核心设计原则</strong>：把“有效信号”和“失效边界 / 犯错死法”放在同等权重位置，坚持零美化客观口径，同时严格区分逐字原话（Tier 1）、复盘整理摘要（Tier 2）与工程化量化参数（Tier 3）。</li>
 </ul>
 
-<h2 id="8-章互动教程与-3-大附录直达目录"><a href="#8-章互动教程与-3-大附录直达目录" class="headerlink" title="8 章互动教程与 3 大附录直达目录"></a>8 章互动教程与 3 大附录直达目录</h2><p>点击任意章节或附录链接，即可直接跳转至互动教程站对应页面与交互式真实 K 线案例：</p>
+<h2 id="8-章互动教程与-4-大附录直达目录"><a href="#8-章互动教程与-4-大附录直达目录" class="headerlink" title="8 章互动教程与 4 大附录直达目录"></a>8 章互动教程与 4 大附录直达目录</h2><p>点击任意章节或附录链接，即可直接跳转至互动教程站对应页面与交互式真实 K 线案例：</p>
 
 <h3 id="第一编：有效量化信号与交易体系"><a href="#第一编：有效量化信号与交易体系" class="headerlink" title="第一编：有效量化信号与交易体系"></a>第一编：有效量化信号与交易体系</h3><ul class="chapter-link-list">
 <li><a href="/jackal-quant/#lesson-1"><strong>第 01 章 · 宏观流动性与波动率状态</strong></a> — 读懂 VIX 期限结构、长端美债利率、高收益债信用利差与 Cash Power 仓位总闸门。</li>
@@ -125,7 +126,7 @@
 </ul>
 
 <h3 id="第二编：误判复盘与犯错避坑经验"><a href="#第二编：误判复盘与犯错避坑经验" class="headerlink" title="第二编：误判复盘与犯错避坑经验"></a>第二编：误判复盘与犯错避坑经验</h3><ul class="chapter-link-list">
-<li><a href="/jackal-quant/#lesson-6"><strong>第 06 章 · 历史误判与信号失效复盘</strong></a> — 把 20 次与后续 5D / 20D 真实行情背离的判断全部标在 K 线上，拆解四大失效元凶与量化护栏。</li>
+<li><a href="/jackal-quant/#lesson-6"><strong>第 06 章 · 历史误判与信号失效复盘</strong></a> — 把 21 次与后续 5D / 20D 真实行情背离的判断全部标在 K 线上，拆解四大失效元凶与量化护栏。</li>
 <li><a href="/jackal-quant/#lesson-7"><strong>第 07 章 · 实战亏损死法与避坑总表</strong></a> — 汇总 19 篇实战失误复盘，用「错误行为 → 数学恶果 → 程序化护栏」彻底堵死爆仓路径。</li>
 </ul>
 
@@ -133,10 +134,11 @@
 <li><a href="/jackal-quant/#lesson-8"><strong>第 08 章 · 每日 5 分钟程序化盯盘 SOP</strong></a> — 把 90% 的决策放到日线收盘后 5 分钟固定检查流程，彻底切断盘中情绪化拍脑袋交易。</li>
 </ul>
 
-<h3 id="实盘对照与全量档案（三大附录）"><a href="#实盘对照与全量档案（三大附录）" class="headerlink" title="实盘对照与全量档案（三大附录）"></a>实盘对照与全量档案（三大附录）</h3><ul class="chapter-link-list">
+<h3 id="实盘对照与全量档案（四大附录）"><a href="#实盘对照与全量档案（四大附录）" class="headerlink" title="实盘对照与全量档案（四大附录）"></a>实盘对照与全量档案（四大附录）</h3><ul class="chapter-link-list">
 <li><a href="/jackal-quant/#appendix-a"><strong>附录 A · 今日真实行情信号扫描表</strong></a> — 在最新已收盘真实日线上运行全套信号与风控红灯，支持美股 / Crypto 筛选与交互式 K 线、RS 曲线拆解。</li>
 <li><a href="/jackal-quant/#appendix-b"><strong>附录 B · 仓位与纪律试算练习</strong></a> — 自动带入真实收盘价与 ATR14，演练以损定仓、3-4-3 分批计划以及“空头锁定浮亏补仓”红牌拦截。</li>
-<li><a href="/jackal-quant/#appendix-c"><strong>附录 C · 全量 185 条原帖验真账本</strong></a> — 完整检索 185 篇原帖语录与 5D / 20D 事后真实收益，按有效信号、误判复盘、犯错教训与深度长文一键过滤。</li>
+<li><a href="/jackal-quant/#appendix-c"><strong>附录 C · 全量 185 条原帖验真账本</strong></a> — 完整检索 185 篇原帖语录与 5D / 20D 事后真实收益、20 日内最高冲高与最低下探，按有效信号、误判复盘、犯错教训与深度长文一键过滤。</li>
+<li><a href="/jackal-quant/#appendix-d"><strong>附录 D · 核心术语大白话词典</strong></a> — 4 大分类共 28 条核心量化、宏观、均线、仓位与加密合约术语的 3 秒大白话翻译、阈值读法与真实数字举例。</li>
 </ul>
 
 <h2 id="四大经行情验证的高胜率核心信号规则"><a href="#四大经行情验证的高胜率核心信号规则" class="headerlink" title="四大经行情验证的高胜率核心信号规则"></a>四大经行情验证的高胜率核心信号规则</h2><ol>
@@ -147,14 +149,14 @@
 </ol>
 
 <h2 id="四大高频失效与实战犯错复盘教训"><a href="#四大高频失效与实战犯错复盘教训" class="headerlink" title="四大高频失效与实战犯错复盘教训"></a>四大高频失效与实战犯错复盘教训</h2><ol>
-<li><strong>宏观与政策跳空冲击吞噬个股利好（<code>MACRO_SHOCK_GAP</code>，16 次）</strong>：当长端美债利率快速冲高或遭遇突发政策冲击时，即便单一个股交出强劲财报或新品催化（例如 2026-10-07 MU、2026-11-03 AMD 案例），系统性相关性飙升仍会在数日内吞没个股 alpha。</li>
-<li><strong>高波动震荡洗盘与均线下方过早重仓抄底（<code>HIGH_VOL_CHOP_WHIPSAW</code>，12 次）</strong>：在自己已经意识到“尚未完全企稳”的情况下，受盘中反抽诱惑提前动用大比例机动现金（如 2026-10-22 / 10-30 连续补仓），或在宽幅震荡期频繁折腾复杂期权组合，最容易被二次下杀和双向拉扯持续磨损净值。</li>
-<li><strong>主观基本面信仰覆盖“不赌财报”铁律（事件风控失守）</strong>：全样本最昂贵的单次教训来自 2026-11-10 在 NBIS 财报前明知期权流空单占优却破例重仓，结果财报暴雷导致 5 日暴跌 <code>-20.9%</code>、20 日最大回撤 <code>-43.6%</code>——任何主观信念都不得覆盖预先写好的事件风控规则。</li>
+<li><strong>宏观与政策跳空冲击吞噬个股利好（<code>MACRO_SHOCK_GAP</code>，17 次）</strong>：当长端美债利率快速冲高或遭遇突发政策冲击时，即便单一个股交出强劲财报或新品催化（例如 2026-10-07 MU、2026-11-03 AMD 案例），系统性相关性飙升仍会在数日内吞没个股 alpha。</li>
+<li><strong>高波动震荡洗盘、恐慌底滞后止损与均线下方过早抄底（<code>HIGH_VOL_CHOP_WHIPSAW</code>，13 次）</strong>：既有在“尚未完全企稳”时过早动用大比例机动现金（如 2026-10-22 / 10-30 连续补仓），也有在连跌两天、VIX 单日暴涨 &gt;20% 的情绪地板收盘点才滞后喊卖（2026-11-05 SOXX 随后 5 日逼空反抽 <code>+17.51%</code>、20 日内最高冲高 <code>+20.23%</code>），双向拉扯极易持续磨损净值。</li>
+<li><strong>主观基本面信仰覆盖“不赌财报”铁律（事件风控失守）</strong>：全样本最昂贵的单次教训来自 2026-11-10 在 NBIS 财报前明知期权流空单占优却破例重仓，结果财报暴雷导致 5 日暴跌 <code>-20.9%</code>、20 日内最低下探 <code>-43.6%</code>——任何主观信念都不得覆盖预先写好的事件风控规则。</li>
 <li><strong>杠杆 ETF 路径损耗、逆势补仓与弱宽度追高（<code>BREADTH_DIVERGENCE_LAG</code> 10 次 / <code>FIGHTING_STRONG_MOMENTUM</code> 10 次）</strong>：下跌具备严酷的数学不对称性（亏 50% 需涨 100%，亏 80% 需涨 400%），3 倍杠杆 ETF 的每日再平衡损耗叠加浮亏翻倍补仓是个人账户腰斩的最快路径；同时在市场宽度走弱时追多消息面高开或逆强动量过早抄底，往往沦为流动性接盘。</li>
 </ol>
 
 <h2 id="数据口径与透明声明"><a href="#数据口径与透明声明" class="headerlink" title="数据口径与透明声明"></a>数据口径与透明声明</h2><ul>
-<li><strong>零未来函数闭盘对齐</strong>：所有日线收盘行情与指标（EMA20 / SMA50 / SMA200 / ATR14 / 相对强弱 RS）均剔除未收盘当日柱线，事后 5 日与 20 日涨跌幅严格基于发帖当日已收盘价计算。</li>
+<li><strong>零未来函数闭盘对齐与双向极值披露</strong>：所有日线收盘行情与指标（EMA20 / SMA50 / SMA200 / ATR14 / 相对强弱 RS）均剔除未收盘当日柱线；每条原帖同步展示相对发帖日收盘价的事后 5 日 / 20 日涨跌以及 <code>20日内最高冲高</code> 与 <code>20日内最低下探</code>，杜绝单边选择性展示。</li>
 <li><strong>研究与教学定位</strong>：本项目及互动教程站（<a href="/jackal-quant/">/jackal-quant/</a>）仅作交易方法论整理、历史数据验真与仓位纪律演练使用，不连接任何实盘交易接口，亦不构成任何投资建议。</li>
 </ul>
 </div>
